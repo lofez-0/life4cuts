@@ -1,0 +1,69 @@
+{
+  "name": "life4cuts",
+  "version": "1.0.0",
+  "description": "학교 축제용 인생네컷 포토부스 키오스크",
+  "main": "./out/main/index.js",
+  "author": "Lofez",
+  "license": "MIT",
+  "homepage": "https://github.com/lofez-0/life4cuts#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lofez-0/life4cuts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lofez-0/life4cuts/issues"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "lint": "eslint --cache .",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "start": "electron-vite preview",
+    "dev": "electron-vite dev",
+    "build": "npm run typecheck && electron-vite build",
+    "build:unpack": "npm run build && electron-builder --dir",
+    "build:win": "npm run build && electron-builder --win",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:linux": "npm run build && electron-builder --linux",
+    "test": "vitest run",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "@electron-toolkit/utils": "^4.0.0",
+    "@google-cloud/storage": "^7.17.3"
+  },
+  "devDependencies": {
+    "@electron-toolkit/eslint-config-prettier": "3.0.0",
+    "@electron-toolkit/eslint-config-ts": "^3.1.0",
+    "@electron-toolkit/tsconfig": "^2.0.0",
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/node": "^22.18.6",
+    "@types/qrcode": "^1.5.5",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "electron": "45.2.2",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^4.0.1",
+    "eslint": "^9.36.0",
+    "eslint-plugin-vue": "^10.4.0",
+    "mediabunny": "1.65.0",
+    "pinia": "^3.0.3",
+    "postcss": "^8.5.6",
+    "prettier": "^3.6.2",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.6",
+    "vitest": "^3.2.4",
+    "vue": "^3.5.21",
+    "vue-eslint-parser": "^10.2.0",
+    "vue-router": "^4.5.1",
+    "vue-tsc": "^3.0.7"
+  },
+  "productName": "인생네컷",
+  "allowScripts": {
+    "electron@38.8.6": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
+  }
+}

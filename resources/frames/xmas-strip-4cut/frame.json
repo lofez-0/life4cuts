@@ -1,0 +1,139 @@
+{
+  "name": "크리스마스 스트립",
+  "order": 2,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#ffffff",
+  "slots": [
+    {
+      "x": 40,
+      "y": 40,
+      "w": 520,
+      "h": 346,
+      "photo": 0
+    },
+    {
+      "x": 40,
+      "y": 410,
+      "w": 520,
+      "h": 346,
+      "photo": 1
+    },
+    {
+      "x": 40,
+      "y": 780,
+      "w": 520,
+      "h": 346,
+      "photo": 2
+    },
+    {
+      "x": 40,
+      "y": 1150,
+      "w": 520,
+      "h": 346,
+      "photo": 3
+    },
+    {
+      "x": 640,
+      "y": 40,
+      "w": 520,
+      "h": 346,
+      "photo": 0
+    },
+    {
+      "x": 640,
+      "y": 410,
+      "w": 520,
+      "h": 346,
+      "photo": 1
+    },
+    {
+      "x": 640,
+      "y": 780,
+      "w": 520,
+      "h": 346,
+      "photo": 2
+    },
+    {
+      "x": 640,
+      "y": 1150,
+      "w": 520,
+      "h": 346,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "Merry Christmas",
+      "x": 38,
+      "y": 1612,
+      "size": 50,
+      "color": "#c8102e",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "{date} · {eventName}",
+      "x": 40,
+      "y": 1669,
+      "size": 26,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 40,
+      "y": 1713,
+      "size": 24,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "when": "qr"
+    },
+    {
+      "text": "Merry Christmas",
+      "x": 638,
+      "y": 1612,
+      "size": 50,
+      "color": "#c8102e",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "{date} · {eventName}",
+      "x": 640,
+      "y": 1669,
+      "size": 26,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 640,
+      "y": 1713,
+      "size": 24,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "theme": "christmas",
+  "overlay": "overlay.png",
+  "qr": [
+    {
+      "x": 420,
+      "y": 1583,
+      "size": 148
+    },
+    {
+      "x": 1020,
+      "y": 1583,
+      "size": 148
+    }
+  ]
+}

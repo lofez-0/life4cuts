@@ -1,0 +1,35 @@
+appId: com.lofez.life4cuts
+productName: Life4Cuts
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!node_modules.old-*/**'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!vitest.config.*'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md,DESIGN.md}'
+  - '!{.env,.env.*,.npmrc,package-lock.json}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!**/*service-account*.json'
+asarUnpack:
+  - resources/**
+# 앱에 들어간 글꼴의 라이선스(OFL)는 배포판에도 함께 넣어야 한다
+extraResources:
+  - from: src/renderer/src/assets/fonts/OFL.txt
+    to: licenses/fonts-OFL.txt
+  - from: LICENSE
+    to: licenses/LICENSE.txt
+win:
+  executableName: life4cuts
+  target:
+    - nsis
+    - portable
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: 인생네컷
+  uninstallDisplayName: 인생네컷
+  createDesktopShortcut: always
+portable:
+  artifactName: ${name}-${version}-portable.${ext}
+npmRebuild: false

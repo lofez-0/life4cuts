@@ -1,0 +1,59 @@
+{
+  "name": "2x2 세로 네컷",
+  "order": 3,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#ffffff",
+  "slots": [
+    {
+      "x": 60,
+      "y": 60,
+      "w": 520,
+      "h": 780,
+      "photo": 0
+    },
+    {
+      "x": 620,
+      "y": 60,
+      "w": 520,
+      "h": 780,
+      "photo": 1
+    },
+    {
+      "x": 60,
+      "y": 880,
+      "w": 520,
+      "h": 780,
+      "photo": 2
+    },
+    {
+      "x": 620,
+      "y": 880,
+      "w": 520,
+      "h": 780,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "{eventName}",
+      "x": 60,
+      "y": 1735,
+      "size": 56,
+      "color": "#111111",
+      "align": "left",
+      "font": "title"
+    },
+    {
+      "text": "{date}",
+      "x": 1140,
+      "y": 1735,
+      "size": 38,
+      "color": "#737373",
+      "align": "right",
+      "font": "hand"
+    }
+  ]
+}

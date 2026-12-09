@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+/* 폰트는 모두 앱에 포함한다 (행사장에 인터넷이 없어도 똑같이 보이도록) */
+@font-face {
+  font-family: 'NanumSquareRound';
+  font-weight: 400;
+  font-display: block;
+  src: url('./fonts/NanumSquareRoundR.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'NanumSquareRound';
+  font-weight: 700;
+  font-display: block;
+  src: url('./fonts/NanumSquareRoundB.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'NanumSquareRound';
+  font-weight: 800 900;
+  font-display: block;
+  src: url('./fonts/NanumSquareRoundEB.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Memoment';
+  font-display: block;
+  src: url('./fonts/MemomentKkukkukkR.woff2') format('woff2');
+}
+
+@theme {
+  /* 둥근 정도를 기본값보다 한 단계 낮춘다 (화면이 덜 둥글고 단정해 보이게) */
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+  --color-canvas: #ffffff;
+  --color-surface-soft: #fafafa;
+  --color-surface-dark: #171717;
+  --color-ink: #000000;
+  --color-ink-deep: #090909;
+  --color-charcoal: #525252;
+  --color-body: #737373;
+  --color-mute: #a3a3a3;
+  --color-hairline: #e5e5e5;
+  --color-hairline-strong: #d4d4d4;
+  --color-primary: #000000;
+  /* 단계 점, 선택된 카드 테두리 */
+  --color-accent: #000000;
+  /* 크리스마스 테마 홈 화면 전용 색 */
+  --color-xmas-red-deep: #8a1424;
+  --color-xmas-cream: #fff6e6;
+
+  --font-sans: 'NanumSquareRound', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Memoment', 'NanumSquareRound', sans-serif;
+}
+
+/* 크리스마스 테마: 관리자 화면에서 켜면 <html data-theme="christmas"> 가 된다.
+   진행 화면은 흰 바탕 그대로 두고 버튼과 포인트만 레드로 바꾼다 (홈 화면은 HomeView 에서 따로 꾸민다) */
+:root[data-theme='christmas'] {
+  --color-primary: #c8102e;
+  --color-ink-deep: #a00c24;
+  --color-accent: #c8102e;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-primary px-16 py-6 text-4xl font-extrabold text-white transition-[background-color,opacity,transform] duration-150 active:scale-[0.97] active:bg-ink-deep disabled:cursor-not-allowed disabled:opacity-20 disabled:active:scale-100;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-3 rounded-full border border-hairline-strong bg-canvas px-12 py-5 text-3xl font-bold text-ink transition-transform duration-150 active:scale-[0.97] disabled:opacity-30;
+  }
+  .btn-sm {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-base font-bold text-white active:bg-ink-deep disabled:opacity-30;
+  }
+  .btn-sm-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-hairline-strong bg-canvas px-5 py-2.5 text-base font-bold text-ink disabled:opacity-30;
+  }
+  .page-title {
+    @apply text-6xl font-extrabold tracking-tight text-ink;
+  }
+  .page-sub {
+    @apply mt-4 text-2xl text-body;
+  }
+  .field {
+    @apply w-full rounded-lg border border-hairline bg-canvas px-4 py-2.5 text-base text-ink outline-none focus:border-ink;
+  }
+}
+
+/* 화면 전환: 나타나기만 하는 CSS 애니메이션 (멈추거나 실행되지 않아도 화면은 항상 보인다) */
+.route-fade-in {
+  animation: route-fade-in 200ms ease-out;
+}
+@keyframes route-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 크리스마스 장식 */
+@keyframes snow-fall {
+  to {
+    transform: translate(40px, 1120px);
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 키오스크: 텍스트 선택, 드래그, 길게 누르기 메뉴 막기 */
+body {
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: manipulation;
+}
+img {
+  -webkit-user-drag: none;
+}
+input,
+select,
+textarea {
+  user-select: text;
+}
