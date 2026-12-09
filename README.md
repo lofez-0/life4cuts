@@ -5,7 +5,20 @@
 
 - Electron 45 + Vue 3 + TypeScript + Pinia + Tailwind CSS 4
 - 프린터: EPSON L6490 + EPSON 광택 포토 용지 4x6(10x15cm) 기준
-- QR 다운로드: Google Cloud Storage
+- QR 다운로드: 내 Google Drive 또는 Google Cloud Storage
+
+## 내려받기
+
+[최신 릴리스](https://github.com/lofez-0/life4cuts/releases/latest)에서 Windows(10/11, 64비트)용 파일을 받으세요. 직접 빌드할 필요는 없습니다.
+
+| 파일                            | 설명                                                          |
+| ------------------------------- | ------------------------------------------------------------- |
+| `life4cuts-<버전>-setup.exe`    | 설치판. 시작 메뉴와 바탕화면에 "인생네컷" 바로가기를 만듭니다 |
+| `life4cuts-<버전>-portable.exe` | 설치 없이 바로 실행 (USB 에 넣어 다니기 좋음)                 |
+
+- 코드 서명을 하지 않아서 처음 실행할 때 "Windows의 PC 보호" 창이 뜹니다. **추가 정보 → 실행**을 누르세요.
+- 받은 파일은 릴리스의 `SHA256SUMS.txt` 와 비교해 확인할 수 있습니다 (PowerShell: `Get-FileHash <파일 이름>`).
+- 켠 다음에는 [관리자 화면](#관리자-화면)에서 **PIN 부터 바꾸세요.**
 
 ## 손님이 보는 흐름
 
