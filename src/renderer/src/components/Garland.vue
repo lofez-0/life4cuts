@@ -39,8 +39,24 @@ const bulbs = Array.from({ length: 24 }, (_, i) => {
     viewBox="0 0 1920 160"
     aria-hidden="true"
   >
+    <defs>
+      <filter id="bulb-glow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+    </defs>
     <path :d="wirePath" fill="none" stroke="#1e5b3e" stroke-width="4" />
     <g v-for="(b, i) in bulbs" :key="i">
+      <!-- 전구 둘레로 번지는 빛 -->
+      <ellipse
+        :cx="b.x"
+        :cy="b.y + 24"
+        rx="17"
+        ry="21"
+        :fill="b.color"
+        opacity="0.55"
+        filter="url(#bulb-glow)"
+        :style="{ animation: `twinkle ${b.duration}s ease-in-out ${b.delay}s infinite` }"
+      />
       <!-- 소켓: 전선에 붙어 있는 짧은 원통 -->
       <rect :x="b.x - 6" :y="b.y - 2" width="12" height="11" rx="2" fill="#173f2c" />
       <ellipse
@@ -51,6 +67,8 @@ const bulbs = Array.from({ length: 24 }, (_, i) => {
         :fill="b.color"
         :style="{ animation: `twinkle ${b.duration}s ease-in-out ${b.delay}s infinite` }"
       />
+      <!-- 유리 전구의 반짝이는 부분 -->
+      <ellipse :cx="b.x - 3.5" :cy="b.y + 17" rx="2.6" ry="5" fill="#ffffff" opacity="0.55" />
     </g>
   </svg>
 </template>

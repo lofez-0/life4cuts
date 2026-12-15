@@ -98,9 +98,47 @@
 }
 
 /* 크리스마스 장식 */
+/* 눈: 바깥 상자는 아래로 떨어지고, 안쪽 상자는 좌우로 흔들리고, 결정은 돈다 (모두 transform 이라 GPU 로 그린다) */
+.snow-fall {
+  animation: snow-fall linear infinite;
+}
+.snow-sway {
+  animation: snow-sway ease-in-out infinite alternate;
+}
+.snow-spin {
+  animation: snow-spin linear infinite;
+}
 @keyframes snow-fall {
+  from {
+    transform: translate3d(0, -60px, 0);
+  }
   to {
-    transform: translate(40px, 1120px);
+    transform: translate3d(0, 1140px, 0);
+  }
+}
+@keyframes snow-sway {
+  from {
+    transform: translateX(calc(var(--sway) * -1));
+  }
+  to {
+    transform: translateX(var(--sway));
+  }
+}
+@keyframes snow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* 전구 줄에 매달린 사진 스트립: 매달린 점을 축으로 천천히 흔들린다 */
+.strip-swing {
+  animation: strip-swing 3.6s ease-in-out infinite alternate;
+}
+@keyframes strip-swing {
+  from {
+    transform: rotate(calc(var(--tilt) - 2deg));
+  }
+  to {
+    transform: rotate(calc(var(--tilt) + 2deg));
   }
 }
 @keyframes twinkle {
