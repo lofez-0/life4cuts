@@ -1,0 +1,66 @@
+{
+  "name": "니트 두컷",
+  "order": 6,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#faeed6",
+  "slots": [
+    {
+      "x": 180,
+      "y": 258,
+      "w": 840,
+      "h": 630,
+      "photo": 0
+    },
+    {
+      "x": 180,
+      "y": 912,
+      "w": 840,
+      "h": 630,
+      "photo": 1
+    }
+  ],
+  "texts": [
+    {
+      "text": "Merry Christmas",
+      "x": 96,
+      "y": 1660,
+      "size": 72,
+      "color": "#faeed6",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 640
+    },
+    {
+      "text": "{eventName} · {date}",
+      "x": 98,
+      "y": 1722,
+      "size": 30,
+      "color": "#faeed6",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 640
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 966,
+      "y": 1728,
+      "size": 22,
+      "color": "#faeed6",
+      "align": "right",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "theme": "christmas",
+  "overlay": "overlay.png",
+  "qr": [
+    {
+      "x": 988,
+      "y": 1594,
+      "size": 148
+    }
+  ]
+}
