@@ -113,6 +113,17 @@ function createWindow(): void {
     mainWindow = null
   })
 
+  // 앱 메뉴를 없애서 Electron 기본 F11(전체 화면) 단축키도 사라졌다.
+  // 키오스크가 아닐 때(개발 모드, 관리자가 키오스크를 끈 경우)만 F11 로 전체 화면을 켜고 끈다.
+  // 키오스크 모드에서는 손님이 전체 화면을 빠져나가지 못하게 그대로 막아 둔다.
+  if (!kiosk) {
+    win.webContents.on('before-input-event', (e, input) => {
+      if (input.type !== 'keyDown' || input.key !== 'F11' || input.isAutoRepeat) return
+      e.preventDefault()
+      win.setFullScreen(!win.isFullScreen())
+    })
+  }
+
   // 외부 링크나 다른 페이지로 이동하지 않게 막는다
   win.webContents.setWindowOpenHandler((details) => {
     if (is.dev) shell.openExternal(details.url)
