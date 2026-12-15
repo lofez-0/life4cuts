@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   defaultConfig,
+  isAdminPin,
   downloadPageUrl,
   driveFolderUrl,
   normalizeConfig,
@@ -36,6 +37,18 @@ describe('normalizeConfig', () => {
   it('짧거나 숫자가 아닌 PIN 은 받지 않는다', () => {
     expect(normalizeConfig({ adminPin: '12' }, defaults).adminPin).toBe('0000')
     expect(normalizeConfig({ adminPin: '12a34' }, defaults).adminPin).toBe('1234')
+  })
+
+  it('관리자 PIN 은 숫자 4자리만 받는다', () => {
+    expect(isAdminPin('2580')).toBe(true)
+    expect(isAdminPin('258')).toBe(false)
+    expect(isAdminPin('25801')).toBe(false)
+    expect(isAdminPin('25a0')).toBe(false)
+    expect(isAdminPin(2580)).toBe(false)
+  })
+
+  it('4자리보다 긴 PIN 은 앞 4자리만 쓴다 (기본값 0000 으로 돌아가지 않게)', () => {
+    expect(normalizeConfig({ adminPin: '135790' }, defaults).adminPin).toBe('1357')
   })
 
   it('프린터 목록에서 빈 칸·중복을 빼고 3대까지만 둔다', () => {
