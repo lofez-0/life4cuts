@@ -356,9 +356,125 @@ def knit_two() -> None:
     finish(img, slots, "xmas-knit-2cut")
 
 
+# ---------- 5. 겨울밤 2x2 ----------
+
+
+def night_grid() -> None:
+    slots = [(64, 64, 520, 693), (616, 64, 520, 693), (64, 789, 520, 693), (616, 789, 520, 693)]
+    img = canvas()
+    # 위에서 아래로 짙어지는 밤하늘 (가장자리 끝까지)
+    grad = Image.new("RGBA", (1, H * S))
+    top, bottom = (31, 50, 88), (12, 22, 42)
+    for yy in range(H * S):
+        t = yy / (H * S - 1)
+        grad.putpixel((0, yy), tuple(round(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,))
+    img.paste(grad.resize((W * S, H * S)), (0, 0))
+    d = ImageDraw.Draw(img)
+
+    rnd = random.Random(7)
+
+    # 별을 피할 곳: 사진 칸, 아래 글자 자리, QR 표
+    keep_out = slots + [(40, 1500, 680, 140), (960, 1480, 210, 210)]
+
+    def free(x, y, m=18):
+        return all(not (sx - m < x < sx + sw + m and sy - m < y < sy + sh + m) for sx, sy, sw, sh in keep_out)
+
+    for _ in range(420):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        if not free(x, y, 6):
+            continue
+        r = rnd.choice([1.2, 1.6, 2.2, 2.8])
+        a = rnd.randint(110, 230)
+        d.ellipse([s(x - r), s(y - r), s(x + r), s(y + r)], fill=(255, 246, 230, a))
+    for _ in range(40):
+        x, y = rnd.uniform(20, W - 20), rnd.uniform(20, 1700)
+        if free(x, y, 22):
+            sparkle(d, x, y, rnd.uniform(7, 12), GOLD)
+
+    # 사진 둘레 크림색 매트
+    for x, y, w, h in slots:
+        rounded(d, (x - 12, y - 12, x + w + 12, y + h + 12), 8, CREAM)
+
+    # 아래쪽 눈 덮인 마을 (가장자리까지 이어진다)
+    houses = [(-30, 120, 92), (70, 96, 70), (150, 140, 120), (270, 104, 78), (360, 128, 100),
+              (470, 90, 66), (540, 150, 112), (668, 100, 82), (760, 134, 96), (866, 96, 74),
+              (950, 146, 118), (1076, 110, 84), (1160, 130, 100)]
+    base = H + 10
+    snow_line = 1765
+    for i, (hx, hw, hh) in enumerate(houses):
+        # 지붕 꼭대기가 1635 아래에 오게 낮게 둔다 (위쪽 글자와 겹치지 않게)
+        body_top = snow_line - (50 + (hh - 66) * 0.25)
+        roof_top = body_top - (30 + (hh - 66) * 0.35)
+        col = (10, 18, 34, 255) if i % 2 else (16, 27, 48, 255)
+        d.rectangle([s(hx), s(body_top), s(hx + hw), s(base)], fill=col)
+        d.polygon([(s(hx - 10), s(body_top)), (s(hx + hw / 2), s(roof_top)), (s(hx + hw + 10), s(body_top))], fill=col)
+        # 지붕 위 눈
+        d.polygon([(s(hx - 10), s(body_top)), (s(hx + hw / 2), s(roof_top)), (s(hx + hw + 10), s(body_top)),
+                   (s(hx + hw + 2), s(body_top + 7)), (s(hx + hw / 2), s(roof_top + 12)), (s(hx - 2), s(body_top + 7))],
+                  fill=CREAM)
+        # 따뜻한 창문
+        for k in range(max(1, int(hw // 46))):
+            wx = hx + 16 + k * 40
+            wy = body_top + 13
+            if wx + 16 < hx + hw - 8:
+                d.rectangle([s(wx), s(wy), s(wx + 16), s(wy + 20)], fill=GOLD)
+                d.line([(s(wx + 8), s(wy)), (s(wx + 8), s(wy + 20))], fill=col, width=s(2))
+    # 마을 앞 눈 언덕
+    d.polygon([(0, s(1772)), (s(300), s(1752)), (s(620), s(1770)), (s(900), s(1750)), (s(1200), s(1766)),
+               (s(1200), s(1800)), (0, s(1800))], fill=CREAM)
+    d.rectangle([0, s(1780), s(W), s(H)], fill=CREAM)
+
+    # QR 자리: 크림색 표 (QR 이 없으면 금색 별이 보인다)
+    qx, qy, qs = 988, 1508, 148
+    rounded(d, (qx - 14, qy - 14, qx + qs + 14, qy + qs + 14), 12, CREAM)
+    rounded(d, (qx - 7, qy - 7, qx + qs + 7, qy + qs + 7), 8, None, outline=GOLD, width=2)
+    star(d, qx + qs / 2, qy + qs / 2 + 4, 52, 21, GOLD)
+    finish(img, slots, "xmas-night-4cut")
+
+
+# ---------- 6. 크리스마스 카드 3컷 ----------
+
+
+def card_three() -> None:
+    # 위에 큰 사진 하나, 아래에 작은 사진 둘 (모두 4:3)
+    slots = [(72, 72, 1056, 792), (72, 888, 516, 387), (612, 888, 516, 387)]
+    img = canvas(CREAM)
+    d = ImageDraw.Draw(img)
+    # 은은한 점 무늬 (가장자리 끝까지)
+    for row in range(0, H // 46 + 2):
+        for col in range(0, W // 46 + 2):
+            x = col * 46 + (23 if row % 2 else 0)
+            y = row * 46
+            d.ellipse([s(x - 3), s(y - 3), s(x + 3), s(y + 3)], fill=(239, 222, 196, 255))
+    border = 14
+    boxes = [(x - border, y - border, x + w + border, y + h + border) for x, y, w, h in slots]
+    img.alpha_composite(shadow_layer(boxes, 6, offset=(0, 8), blur=14, alpha=50))
+    d = ImageDraw.Draw(img)
+    for box in boxes:
+        rounded(d, box, 6, (255, 255, 255, 255))
+    # 모서리 장식은 사진 위에 얹히므로, 칸을 먼저 뚫고 그 위에 그린다
+    for x, y, w, h in slots:
+        img.paste(Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0)), (s(x), s(y)))
+    d = ImageDraw.Draw(img)
+    # 큰 사진 왼쪽 위, 오른쪽 작은 사진 오른쪽 아래 모서리에 걸친 호랑가시
+    # (사진 안쪽으로는 70px 남짓만 들어간다)
+    bx, by, _, _ = slots[0]
+    holly(d, bx - 8, by - 8, 140, 40)
+    rx, ry, rw, rh = slots[2]
+    holly(d, rx + rw + 8, ry + rh + 8, 140, 220)
+    # 아래 왼쪽 리스와 QR 자리 밑 리스 (QR 이 없으면 양쪽이 짝을 이룬다)
+    wreath(d, 148, 1658, 47)
+    wreath(d, 980 + 74, 1590 + 66, 47)
+    path = ROOT / "xmas-card-3cut" / "overlay.png"
+    img.resize((W, H), Image.LANCZOS).save(path, optimize=True)
+    print("저장:", path)
+
+
 if __name__ == "__main__":
-    for name in ["xmas-plaid-4cut", "xmas-candy-strip", "xmas-knit-2cut"]:
+    for name in ["xmas-plaid-4cut", "xmas-candy-strip", "xmas-knit-2cut", "xmas-night-4cut", "xmas-card-3cut"]:
         (ROOT / name).mkdir(parents=True, exist_ok=True)
     plaid_grid()
     candy_strip()
     knit_two()
+    night_grid()
+    card_three()

@@ -255,8 +255,8 @@ gcloud iam service-accounts keys create life4cuts-service-account.json \
 
 프레임은 폴더 하나에 `frame.json` 하나입니다. 코드를 고칠 필요가 없습니다.
 
-- 기본 프레임: `resources/frames/<id>/` (기본 테마 3개, 크리스마스 테마 6개)
-  - 크리스마스 프레임 중 체크 2x2·캔디케인 스트립·니트 두컷의 `overlay.png` 는 `python scripts/make-xmas-frames.py` 로 다시 만들 수 있습니다 (Pillow 필요).
+- 기본 프레임: `resources/frames/<id>/` (기본 테마 3개, 크리스마스 테마 8개)
+  - 크리스마스 프레임 중 체크 2x2·캔디케인 스트립·니트 두컷·겨울밤 2x2·크리스마스 카드의 `overlay.png` 는 `python scripts/make-xmas-frames.py` 로 다시 만들 수 있습니다 (Pillow 필요).
 - 직접 추가: 관리자 화면 → **사용자 프레임 폴더 열기** (`%APPDATA%\인생네컷\frames\<id>\`) 에 넣고 **프레임 다시 불러오기**
   - 같은 id 면 기본 프레임을 덮어씁니다.
 
