@@ -53,7 +53,7 @@
 
 ```bash
 npm install
-npm run dev        # 개발 모드 (키오스크 모드 꺼짐)
+npm run dev        # 개발 모드 (키오스크 모드 꺼짐, F11 로 전체 화면 켜고 끄기)
 npm test           # 단위 테스트
 npm run typecheck
 npm run lint
