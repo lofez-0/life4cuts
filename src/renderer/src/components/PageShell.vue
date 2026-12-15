@@ -14,8 +14,9 @@ defineProps<{
 
 <template>
   <main class="relative flex h-full w-full flex-col bg-canvas px-24 pt-16 pb-14">
+    <!-- 눈은 맨 먼저 그리고, 아래 내용은 relative 로 띄워서 눈이 카드·버튼 뒤로 지나가게 한다 -->
     <Snowfall v-if="app.theme === 'christmas'" :count="30" :size="8" />
-    <header class="flex items-end justify-between">
+    <header class="relative flex items-end justify-between">
       <div>
         <h1 class="page-title">{{ title }}</h1>
         <p v-if="sub" class="page-sub">{{ sub }}</p>
@@ -32,11 +33,11 @@ defineProps<{
       </div>
     </header>
 
-    <section class="flex min-h-0 flex-1 items-center justify-center">
+    <section class="relative flex min-h-0 flex-1 items-center justify-center">
       <slot />
     </section>
 
-    <footer v-if="$slots.footer" class="flex items-center justify-between">
+    <footer v-if="$slots.footer" class="relative flex items-center justify-between">
       <slot name="footer" />
     </footer>
   </main>
