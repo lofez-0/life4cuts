@@ -1,8 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { ADMIN_PIN_LENGTH, isAdminPin } from '@shared/config'
 import type { AppConfig } from '@shared/types'
 
 /** 관리자 설정: 기본 (행사 이름, 테마, 저장 폴더, 시간, PIN, 키오스크 모드) */
 const form = defineModel<AppConfig>('form', { required: true })
+
+const pinOk = computed(() => isAdminPin(form.value.adminPin))
+
+/** 숫자만, 4자리까지만 받는다 */
+function onPinInput(e: Event): void {
+  const el = e.target as HTMLInputElement
+  const digits = el.value.replace(/\D/g, '').slice(0, ADMIN_PIN_LENGTH)
+  el.value = digits
+  form.value.adminPin = digits
+}
 
 async function pickFolder(): Promise<void> {
   const p = await window.kiosk.pickFolder()
@@ -48,13 +60,15 @@ async function pickFolder(): Promise<void> {
         <input v-model.number="form.doneTimeoutSec" type="number" class="field" />
       </label>
       <label class="block">
-        <span class="mb-1 block text-sm font-bold text-charcoal">관리자 PIN (4자리 이상)</span>
+        <span class="mb-1 block text-sm font-bold text-charcoal">관리자 PIN (숫자 4자리)</span>
         <input
-          v-model="form.adminPin"
+          :value="form.adminPin"
           type="password"
           inputmode="numeric"
+          :maxlength="ADMIN_PIN_LENGTH"
           autocomplete="off"
           class="field"
+          @input="onPinInput"
         />
       </label>
     </div>
@@ -62,7 +76,10 @@ async function pickFolder(): Promise<void> {
       <input v-model="form.kiosk" type="checkbox" class="h-5 w-5" />
       <span>전체 화면 키오스크 모드 (바꾸면 앱 다시 시작 필요)</span>
     </label>
-    <p v-if="form.adminPin === '0000'" class="text-sm font-bold text-red-600">
+    <p v-if="!pinOk" class="text-sm font-bold text-red-600">
+      관리자 PIN은 숫자 {{ ADMIN_PIN_LENGTH }}자리로 정해 주세요. 그 전에는 저장되지 않습니다.
+    </p>
+    <p v-else-if="form.adminPin === '0000'" class="text-sm font-bold text-red-600">
       관리자 PIN이 기본값(0000)입니다. 행사 전에 바꿔 주세요.
     </p>
   </section>

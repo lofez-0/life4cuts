@@ -36,11 +36,10 @@ const {
   reloadFrames
 } = useAdminForm()
 
-const { unlocked, pin, message, waitSec, checking, pressDigit, erase, submit, relock } =
-  useAdminPin({
-    onUnlock: () => void loadAdmin(),
-    onCancel: leave
-  })
+const { unlocked, pin, message, waitSec, checking, pressDigit, erase, relock } = useAdminPin({
+  onUnlock: () => void loadAdmin(),
+  onCancel: leave
+})
 
 function leave(): void {
   router.replace('/')
@@ -88,7 +87,6 @@ onBeforeUnmount(() => {
       :checking="checking"
       @digit="pressDigit"
       @erase="erase"
-      @submit="submit"
       @cancel="leave"
     />
 

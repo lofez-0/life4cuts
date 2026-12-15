@@ -1,5 +1,6 @@
 import { onBeforeUnmount, ref, type Ref } from 'vue'
 import type { CameraDevice } from '@shared/camera'
+import { ADMIN_PIN_LENGTH, isAdminPin } from '@shared/config'
 import type {
   AdminStatus,
   AppConfig,
@@ -93,6 +94,11 @@ export function useAdminForm(): {
    */
   async function save(): Promise<boolean> {
     if (!form.value) return false
+    // 3자리처럼 잘못된 PIN 을 저장하면 기본값 0000 으로 돌아가 버리므로 저장 전에 막는다
+    if (!isAdminPin(form.value.adminPin)) {
+      saveError.value = `관리자 PIN은 숫자 ${ADMIN_PIN_LENGTH}자리로 정해 주세요. 저장하지 않았습니다.`
+      return false
+    }
     saving.value = true
     saved.value = false
     clearTimeout(savedTimer)

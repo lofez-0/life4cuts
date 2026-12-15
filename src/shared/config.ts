@@ -2,6 +2,13 @@ import type { AppConfig, ThemeId, UploadProvider } from './types'
 
 export const THEMES: readonly ThemeId[] = ['default', 'christmas']
 
+/** 관리자 PIN 자릿수 (숫자판은 이만큼 누르면 바로 확인한다) */
+export const ADMIN_PIN_LENGTH = 4
+
+/** 관리자 PIN 으로 저장할 수 있는 값인지 (숫자 4자리) */
+export const isAdminPin = (v: unknown): v is string =>
+  typeof v === 'string' && new RegExp(`^\\d{${ADMIN_PIN_LENGTH}}$`).test(v)
+
 /** 함께 쓸 수 있는 프린터 수 */
 export const MAX_PRINTERS = 3
 
@@ -63,6 +70,8 @@ export function normalizeConfig(raw: unknown, defaults: AppConfig): AppConfig {
   const drv = obj(up.drive)
 
   const maxCopies = clampInt(pr.maxCopies, 1, 20, defaults.print.maxCopies)
+  // PIN 은 숫자 4자리. 예전에 더 길게 정해 둔 PIN 은 앞 4자리만 쓴다
+  // (공개된 기본값 0000 으로 돌아가면 아무나 들어올 수 있으니 버리지 않는다)
   const pin = str(r.adminPin, defaults.adminPin).replace(/\D/g, '')
 
   return {
@@ -70,7 +79,7 @@ export function normalizeConfig(raw: unknown, defaults: AppConfig): AppConfig {
     theme: THEMES.includes(r.theme as ThemeId) ? (r.theme as ThemeId) : defaults.theme,
     saveDir: str(r.saveDir, defaults.saveDir).trim() || defaults.saveDir,
     kiosk: bool(r.kiosk, defaults.kiosk),
-    adminPin: pin.length >= 4 ? pin : defaults.adminPin,
+    adminPin: pin.length >= ADMIN_PIN_LENGTH ? pin.slice(0, ADMIN_PIN_LENGTH) : defaults.adminPin,
     idleTimeoutSec: clampInt(r.idleTimeoutSec, 30, 600, defaults.idleTimeoutSec),
     doneTimeoutSec: clampInt(r.doneTimeoutSec, 15, 600, defaults.doneTimeoutSec),
     camera: {
