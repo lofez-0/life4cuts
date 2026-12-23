@@ -1,6 +1,6 @@
 {
   "name": "life4cuts",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "학교 축제용 인생네컷 포토부스 키오스크",
   "main": "./out/main/index.js",
   "author": "Lofez",
