@@ -25,21 +25,39 @@
   "texts": [
     {
       "text": "{eventName}",
-      "x": 600,
-      "y": 1660,
-      "size": 72,
+      "x": 60,
+      "y": 1650,
+      "size": 76,
       "color": "#111111",
-      "align": "center",
-      "font": "title"
+      "align": "left",
+      "font": "title",
+      "maxWidth": 900
     },
     {
       "text": "{date}",
-      "x": 600,
-      "y": 1735,
+      "x": 62,
+      "y": 1722,
       "size": 40,
       "color": "#737373",
-      "align": "center",
+      "align": "left",
       "font": "hand"
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 980,
+      "y": 1722,
+      "size": 32,
+      "color": "#737373",
+      "align": "right",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "qr": [
+    {
+      "x": 1000,
+      "y": 1594,
+      "size": 148
     }
   ]
 }

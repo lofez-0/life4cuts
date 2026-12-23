@@ -1,0 +1,78 @@
+{
+  "name": "겨울밤 2x2",
+  "order": 7,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#152238",
+  "slots": [
+    {
+      "x": 64,
+      "y": 64,
+      "w": 520,
+      "h": 693,
+      "photo": 0
+    },
+    {
+      "x": 616,
+      "y": 64,
+      "w": 520,
+      "h": 693,
+      "photo": 1
+    },
+    {
+      "x": 64,
+      "y": 789,
+      "w": 520,
+      "h": 693,
+      "photo": 2
+    },
+    {
+      "x": 616,
+      "y": 789,
+      "w": 520,
+      "h": 693,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "Merry Christmas",
+      "x": 64,
+      "y": 1548,
+      "size": 78,
+      "color": "#ffd36b",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "{eventName} · {date}",
+      "x": 66,
+      "y": 1612,
+      "size": 34,
+      "color": "#fff6e6",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 958,
+      "y": 1620,
+      "size": 26,
+      "color": "#fff6e6",
+      "align": "right",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "theme": "christmas",
+  "overlay": "overlay.png",
+  "qr": [
+    {
+      "x": 988,
+      "y": 1508,
+      "size": 148
+    }
+  ]
+}

@@ -1,77 +1,78 @@
 {
   "name": "겨울밤 2x2",
-  "order": 7,
+  "order": 4,
+  "theme": "christmas",
   "canvas": {
     "width": 1200,
     "height": 1800
   },
-  "background": "#152238",
+  "background": "#14264d",
+  "overlay": "overlay.png",
   "slots": [
     {
-      "x": 64,
-      "y": 64,
-      "w": 520,
-      "h": 693,
+      "x": 108,
+      "y": 84,
+      "w": 468,
+      "h": 624,
       "photo": 0
     },
     {
-      "x": 616,
-      "y": 64,
-      "w": 520,
-      "h": 693,
+      "x": 624,
+      "y": 84,
+      "w": 468,
+      "h": 624,
       "photo": 1
     },
     {
-      "x": 64,
-      "y": 789,
-      "w": 520,
-      "h": 693,
+      "x": 108,
+      "y": 756,
+      "w": 468,
+      "h": 624,
       "photo": 2
     },
     {
-      "x": 616,
-      "y": 789,
-      "w": 520,
-      "h": 693,
+      "x": 624,
+      "y": 756,
+      "w": 468,
+      "h": 624,
       "photo": 3
     }
   ],
   "texts": [
     {
-      "text": "Merry Christmas",
-      "x": 64,
-      "y": 1548,
-      "size": 78,
-      "color": "#ffd36b",
+      "text": "{eventName}",
+      "x": 108,
+      "y": 1458,
+      "size": 104,
+      "color": "#ffe3a0",
       "align": "left",
-      "font": "hand"
+      "font": "serif",
+      "maxWidth": 600
     },
     {
-      "text": "{eventName} · {date}",
-      "x": 66,
-      "y": 1612,
-      "size": 34,
+      "text": "{date}",
+      "x": 112,
+      "y": 1540,
+      "size": 40,
       "color": "#fff6e6",
       "align": "left",
-      "font": "hand"
+      "font": "serif"
     },
     {
       "text": "QR로 사진 받기 →",
-      "x": 958,
-      "y": 1620,
-      "size": 26,
+      "x": 916,
+      "y": 1550,
+      "size": 32,
       "color": "#fff6e6",
       "align": "right",
       "font": "hand",
       "when": "qr"
     }
   ],
-  "theme": "christmas",
-  "overlay": "overlay.png",
   "qr": [
     {
-      "x": 988,
-      "y": 1508,
+      "x": 938,
+      "y": 1424,
       "size": 148
     }
   ]

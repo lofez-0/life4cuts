@@ -1,66 +1,65 @@
 {
   "name": "니트 두컷",
-  "order": 6,
+  "order": 3,
+  "theme": "christmas",
   "canvas": {
     "width": 1200,
     "height": 1800
   },
-  "background": "#faeed6",
+  "background": "#b81a30",
+  "overlay": "overlay.png",
   "slots": [
     {
-      "x": 180,
-      "y": 258,
-      "w": 840,
-      "h": 630,
+      "x": 200,
+      "y": 250,
+      "w": 800,
+      "h": 600,
       "photo": 0
     },
     {
-      "x": 180,
-      "y": 912,
-      "w": 840,
-      "h": 630,
+      "x": 200,
+      "y": 876,
+      "w": 800,
+      "h": 600,
       "photo": 1
     }
   ],
   "texts": [
     {
-      "text": "Merry Christmas",
-      "x": 96,
-      "y": 1660,
-      "size": 72,
-      "color": "#faeed6",
+      "text": "{eventName}",
+      "x": 140,
+      "y": 1598,
+      "size": 84,
+      "color": "#a5122a",
       "align": "left",
-      "font": "hand",
-      "maxWidth": 640
+      "font": "round",
+      "maxWidth": 740
     },
     {
-      "text": "{eventName} · {date}",
-      "x": 98,
-      "y": 1722,
-      "size": 30,
-      "color": "#faeed6",
+      "text": "{date}",
+      "x": 144,
+      "y": 1678,
+      "size": 42,
+      "color": "#256d4b",
       "align": "left",
-      "font": "hand",
-      "maxWidth": 640
+      "font": "hand"
     },
     {
       "text": "QR로 사진 받기 →",
-      "x": 966,
-      "y": 1728,
-      "size": 22,
-      "color": "#faeed6",
+      "x": 900,
+      "y": 1678,
+      "size": 34,
+      "color": "#256d4b",
       "align": "right",
       "font": "hand",
       "when": "qr"
     }
   ],
-  "theme": "christmas",
-  "overlay": "overlay.png",
   "qr": [
     {
-      "x": 988,
-      "y": 1594,
-      "size": 148
+      "x": 922,
+      "y": 1552,
+      "size": 152
     }
   ]
 }

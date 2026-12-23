@@ -16,6 +16,7 @@ export function defaultConfig(saveDir: string): AppConfig {
   return {
     eventName: '인생네컷',
     theme: 'default',
+    frameDesign: 'new',
     saveDir,
     kiosk: true,
     adminPin: '0000',
@@ -77,6 +78,8 @@ export function normalizeConfig(raw: unknown, defaults: AppConfig): AppConfig {
   return {
     eventName: str(r.eventName, defaults.eventName).trim() || defaults.eventName,
     theme: THEMES.includes(r.theme as ThemeId) ? (r.theme as ThemeId) : defaults.theme,
+    frameDesign:
+      r.frameDesign === 'old' || r.frameDesign === 'new' ? r.frameDesign : defaults.frameDesign,
     saveDir: str(r.saveDir, defaults.saveDir).trim() || defaults.saveDir,
     kiosk: bool(r.kiosk, defaults.kiosk),
     adminPin: pin.length >= ADMIN_PIN_LENGTH ? pin.slice(0, ADMIN_PIN_LENGTH) : defaults.adminPin,

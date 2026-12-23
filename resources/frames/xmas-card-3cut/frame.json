@@ -1,11 +1,13 @@
 {
   "name": "크리스마스 카드",
-  "order": 8,
+  "order": 2,
+  "theme": "christmas",
   "canvas": {
     "width": 1200,
     "height": 1800
   },
-  "background": "#fff6e6",
+  "background": "#fdf4e3",
+  "overlay": "overlay.png",
   "slots": [
     {
       "x": 72,
@@ -31,50 +33,40 @@
   ],
   "texts": [
     {
-      "text": "Merry Christmas",
-      "x": 600,
-      "y": 1384,
-      "size": 112,
-      "color": "#c8102e",
-      "align": "center",
-      "font": "hand"
-    },
-    {
       "text": "{eventName}",
-      "x": 600,
-      "y": 1484,
-      "size": 48,
-      "color": "#1e5b3e",
-      "align": "center",
-      "font": "title"
+      "x": 76,
+      "y": 1430,
+      "size": 124,
+      "color": "#b3122b",
+      "align": "left",
+      "font": "serif",
+      "maxWidth": 840
     },
     {
       "text": "{date}",
-      "x": 600,
-      "y": 1544,
-      "size": 32,
-      "color": "#737373",
-      "align": "center",
-      "font": "hand"
+      "x": 80,
+      "y": 1532,
+      "size": 44,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "serif"
     },
     {
-      "text": "QR로 사진 받기 →",
-      "x": 962,
-      "y": 1664,
-      "size": 26,
+      "text": "QR로 사진 받기",
+      "x": 1044,
+      "y": 1524,
+      "size": 32,
       "color": "#1e5b3e",
-      "align": "right",
+      "align": "center",
       "font": "hand",
       "when": "qr"
     }
   ],
-  "theme": "christmas",
-  "overlay": "overlay.png",
   "qr": [
     {
-      "x": 980,
-      "y": 1590,
-      "size": 148
+      "x": 968,
+      "y": 1342,
+      "size": 152
     }
   ]
 }

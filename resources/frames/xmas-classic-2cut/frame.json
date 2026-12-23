@@ -1,63 +1,68 @@
 {
-  "name": "크리스마스 두컷",
-  "order": 1,
+  "name": "진저브레드 두컷",
+  "order": 5,
+  "theme": "christmas",
   "canvas": {
     "width": 1200,
     "height": 1800
   },
-  "background": "#ffffff",
+  "background": "#bd7638",
+  "overlay": "overlay.png",
   "slots": [
     {
-      "x": 60,
-      "y": 60,
-      "w": 1080,
-      "h": 720,
+      "x": 120,
+      "y": 100,
+      "w": 960,
+      "h": 640,
       "photo": 0
     },
     {
-      "x": 60,
-      "y": 820,
-      "w": 1080,
-      "h": 720,
+      "x": 120,
+      "y": 790,
+      "w": 960,
+      "h": 640,
       "photo": 1
     }
   ],
   "texts": [
     {
-      "text": "Merry Christmas",
-      "x": 56,
-      "y": 1649,
-      "size": 84,
-      "color": "#c8102e",
+      "text": "{eventName}",
+      "x": 338,
+      "y": 1568,
+      "size": 104,
+      "color": "#fffaf1",
+      "align": "left",
+      "font": "round",
+      "maxWidth": 560,
+      "shadow": {
+        "color": "#7a431c",
+        "dy": 7
+      }
+    },
+    {
+      "text": "{date}",
+      "x": 342,
+      "y": 1674,
+      "size": 46,
+      "color": "#fff6e6",
       "align": "left",
       "font": "hand"
     },
     {
-      "text": "{eventName} · {date}",
-      "x": 58,
-      "y": 1730,
-      "size": 38,
-      "color": "#1e5b3e",
-      "align": "left",
-      "font": "hand"
-    },
-    {
-      "text": "QR로 사진 받기 →",
-      "x": 984,
-      "y": 1735,
-      "size": 28,
-      "color": "#1e5b3e",
-      "align": "right",
+      "text": "QR로 사진 받기",
+      "x": 1008,
+      "y": 1710,
+      "size": 32,
+      "color": "#fff6e6",
+      "align": "center",
       "font": "hand",
       "when": "qr"
     }
   ],
-  "theme": "christmas",
-  "overlay": "overlay.png",
   "qr": [
     {
-      "x": 1000,
-      "y": 1606,
+      "x": 934,
+      "y": 1518,
       "size": 148
     }
   ]

@@ -1,0 +1,78 @@
+{
+  "name": "크리스마스 2x2",
+  "order": 3,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#ffffff",
+  "slots": [
+    {
+      "x": 60,
+      "y": 55,
+      "w": 520,
+      "h": 693,
+      "photo": 0
+    },
+    {
+      "x": 620,
+      "y": 55,
+      "w": 520,
+      "h": 693,
+      "photo": 1
+    },
+    {
+      "x": 60,
+      "y": 788,
+      "w": 520,
+      "h": 693,
+      "photo": 2
+    },
+    {
+      "x": 620,
+      "y": 788,
+      "w": 520,
+      "h": 693,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "Merry Christmas",
+      "x": 56,
+      "y": 1593,
+      "size": 78,
+      "color": "#c8102e",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "{eventName} · {date}",
+      "x": 58,
+      "y": 1677,
+      "size": 38,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand"
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 984,
+      "y": 1682,
+      "size": 28,
+      "color": "#1e5b3e",
+      "align": "right",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "theme": "christmas",
+  "overlay": "overlay.png",
+  "qr": [
+    {
+      "x": 1000,
+      "y": 1553,
+      "size": 148
+    }
+  ]
+}

@@ -67,39 +67,73 @@
   "texts": [
     {
       "text": "{eventName}",
-      "x": 300,
-      "y": 1620,
-      "size": 52,
+      "x": 40,
+      "y": 1590,
+      "size": 50,
       "color": "#ffffff",
-      "align": "center",
-      "font": "title"
+      "align": "left",
+      "font": "title",
+      "maxWidth": 344
     },
     {
       "text": "{date}",
-      "x": 300,
-      "y": 1700,
-      "size": 34,
+      "x": 41,
+      "y": 1650,
+      "size": 36,
       "color": "#bbbbbb",
-      "align": "center",
+      "align": "left",
       "font": "hand"
+    },
+    {
+      "text": "사진 받기 →",
+      "x": 41,
+      "y": 1700,
+      "size": 32,
+      "color": "#bbbbbb",
+      "align": "left",
+      "font": "hand",
+      "when": "qr"
     },
     {
       "text": "{eventName}",
-      "x": 900,
-      "y": 1620,
-      "size": 52,
+      "x": 640,
+      "y": 1590,
+      "size": 50,
       "color": "#ffffff",
-      "align": "center",
-      "font": "title"
+      "align": "left",
+      "font": "title",
+      "maxWidth": 344
     },
     {
       "text": "{date}",
-      "x": 900,
-      "y": 1700,
-      "size": 34,
+      "x": 641,
+      "y": 1650,
+      "size": 36,
       "color": "#bbbbbb",
-      "align": "center",
+      "align": "left",
       "font": "hand"
+    },
+    {
+      "text": "사진 받기 →",
+      "x": 641,
+      "y": 1700,
+      "size": 32,
+      "color": "#bbbbbb",
+      "align": "left",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "qr": [
+    {
+      "x": 412,
+      "y": 1560,
+      "size": 148
+    },
+    {
+      "x": 1012,
+      "y": 1560,
+      "size": 148
     }
   ]
 }

@@ -278,7 +278,8 @@ gcloud iam service-accounts keys create life4cuts-service-account.json \
 프레임은 폴더 하나에 `frame.json` 하나입니다. 코드를 고칠 필요가 없습니다.
 
 - 기본 프레임: `resources/frames/<id>/` (기본 테마 3개, 크리스마스 테마 8개)
-  - 크리스마스 프레임 중 체크 2x2·캔디케인 스트립·니트 두컷·겨울밤 2x2·크리스마스 카드의 `overlay.png` 는 `python scripts/make-xmas-frames.py` 로 다시 만들 수 있습니다 (Pillow 필요).
+  - 바꾸기 전 디자인은 `resources/frames-old/<id>/` 에 같은 id 로 들어 있습니다. 관리자 화면 → 기본 → **새 프레임 디자인**을 끄고 저장하면 이쪽을 씁니다.
+  - 크리스마스 프레임의 그림(`overlay.png`)은 `scripts/frames/designs.mjs` 에 SVG 로 그려져 있습니다. 고친 뒤 `npm run frames` 를 실행하면 다시 만들어집니다 (하나만: `npm run frames -- xmas-knit-2cut`). 사진 칸 위치는 각 `frame.json` 에서 읽습니다.
 - 직접 추가: 관리자 화면 → **사용자 프레임 폴더 열기** (`%APPDATA%\인생네컷\frames\<id>\`) 에 넣고 **프레임 다시 불러오기**
   - 같은 id 면 기본 프레임을 덮어씁니다.
 
@@ -340,6 +341,8 @@ gcloud iam service-accounts keys create life4cuts-service-account.json \
 - 업로드를 끄면 QR 과 `when: "qr"` 글자가 빠집니다. QR 자리 밑(overlay)에 작은 장식을 그려 두면, 켜면 QR 이 덮고 끄면 장식이 보여서 빈자리가 생기지 않습니다.
 - `qr` 자리(size 148 기준)는 둘레 8px 이 흰 여백이고 검은 부분은 안쪽 132px(약 11mm)입니다. 글자는 이 검은 부분에 맞춰 정렬하세요. 주소 길이가 달라져도 검은 부분은 같은 자리를 채웁니다.
 - QR 은 손님 휴대폰으로 잘 찍히도록 12mm 이상(148px 이상)을 권장합니다. 관리자 화면의 **테스트 인쇄**에 예시 QR 이 들어가니 행사 전에 실제로 찍어 보세요 (열면 Drive 의 "찾을 수 없음"이 정상).
+- 글자의 `font`: `title`(나눔스퀘어라운드), `hand`(꾹꾹체), `round`(베이글팻원), `serif`(송명), `brush`(연성). `"outline": { "color": "#fff", "width": 10 }` 로 테두리를, `"shadow": { "color": "#8e0f22", "dy": 5 }` 로 도톰한 두께를 줄 수 있습니다.
+- 행사 이름은 그림에 그려 넣지 말고 `{eventName}` 글자로 넣으세요. 길면 `maxWidth` 에 맞춰 자동으로 작아집니다.
 - 디자인 툴(Figma, 포토샵 등)에서 1200x1800 캔버스로 꾸미고 사진 자리를 투명하게 뚫은 PNG 를 `overlay` 로 쓰면 가장 예쁘게 나옵니다.
 
 ## 필터
@@ -373,6 +376,9 @@ gcloud iam service-accounts keys create life4cuts-service-account.json \
 | ----------------------------- | ------------------------------------------------- | ----------- |
 | 나눔스퀘어라운드 (R / B / EB) | © 2017 NAVER Corporation, 디자인 산돌커뮤니케이션 | SIL OFL 1.1 |
 | 메모먼트 꾹꾹체               | © 2019 WISEFONT                                   | SIL OFL 1.1 |
+| 베이글팻원                    | © 2022 The Bagel Fat Project Authors              | SIL OFL 1.1 |
+| 송명                          | © 2018 The SongMyung Project Authors              | SIL OFL 1.1 |
+| 연성                          | © 2018 The BM YEONSUNG Project Authors            | SIL OFL 1.1 |
 
 - 라이선스 전문: [`src/renderer/src/assets/fonts/OFL.txt`](src/renderer/src/assets/fonts/OFL.txt) (배포판에는 `resources/licenses/fonts-OFL.txt` 로 들어갑니다)
 - 글꼴 파일만 따로 팔 수 없습니다. 고쳐서 배포하려면 OFL 조건을 따르세요.

@@ -1,0 +1,105 @@
+{
+  "name": "네컷 스트립",
+  "order": 2,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#111111",
+  "slots": [
+    {
+      "x": 40,
+      "y": 40,
+      "w": 520,
+      "h": 346,
+      "photo": 0
+    },
+    {
+      "x": 40,
+      "y": 410,
+      "w": 520,
+      "h": 346,
+      "photo": 1
+    },
+    {
+      "x": 40,
+      "y": 780,
+      "w": 520,
+      "h": 346,
+      "photo": 2
+    },
+    {
+      "x": 40,
+      "y": 1150,
+      "w": 520,
+      "h": 346,
+      "photo": 3
+    },
+    {
+      "x": 640,
+      "y": 40,
+      "w": 520,
+      "h": 346,
+      "photo": 0
+    },
+    {
+      "x": 640,
+      "y": 410,
+      "w": 520,
+      "h": 346,
+      "photo": 1
+    },
+    {
+      "x": 640,
+      "y": 780,
+      "w": 520,
+      "h": 346,
+      "photo": 2
+    },
+    {
+      "x": 640,
+      "y": 1150,
+      "w": 520,
+      "h": 346,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "{eventName}",
+      "x": 300,
+      "y": 1620,
+      "size": 52,
+      "color": "#ffffff",
+      "align": "center",
+      "font": "title"
+    },
+    {
+      "text": "{date}",
+      "x": 300,
+      "y": 1700,
+      "size": 34,
+      "color": "#bbbbbb",
+      "align": "center",
+      "font": "hand"
+    },
+    {
+      "text": "{eventName}",
+      "x": 900,
+      "y": 1620,
+      "size": 52,
+      "color": "#ffffff",
+      "align": "center",
+      "font": "title"
+    },
+    {
+      "text": "{date}",
+      "x": 900,
+      "y": 1700,
+      "size": 34,
+      "color": "#bbbbbb",
+      "align": "center",
+      "font": "hand"
+    }
+  ]
+}

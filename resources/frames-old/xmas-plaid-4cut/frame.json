@@ -1,0 +1,80 @@
+{
+  "name": "체크 2x2",
+  "order": 4,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#c8102e",
+  "slots": [
+    {
+      "x": 78,
+      "y": 78,
+      "w": 511,
+      "h": 640,
+      "photo": 0
+    },
+    {
+      "x": 611,
+      "y": 78,
+      "w": 511,
+      "h": 640,
+      "photo": 1
+    },
+    {
+      "x": 78,
+      "y": 740,
+      "w": 511,
+      "h": 640,
+      "photo": 2
+    },
+    {
+      "x": 611,
+      "y": 740,
+      "w": 511,
+      "h": 640,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "Merry Christmas",
+      "x": 100,
+      "y": 1500,
+      "size": 84,
+      "color": "#c8102e",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 640
+    },
+    {
+      "text": "{eventName} · {date}",
+      "x": 102,
+      "y": 1572,
+      "size": 34,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 640
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 930,
+      "y": 1690,
+      "size": 24,
+      "color": "#737373",
+      "align": "right",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "theme": "christmas",
+  "overlay": "overlay.png",
+  "qr": [
+    {
+      "x": 952,
+      "y": 1552,
+      "size": 148
+    }
+  ]
+}
