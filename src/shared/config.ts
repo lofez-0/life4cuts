@@ -10,7 +10,7 @@ export const isAdminPin = (v: unknown): v is string =>
   typeof v === 'string' && new RegExp(`^\\d{${ADMIN_PIN_LENGTH}}$`).test(v)
 
 /** 함께 쓸 수 있는 프린터 수 */
-export const MAX_PRINTERS = 3
+export const MAX_PRINTERS = 10
 
 export function defaultConfig(saveDir: string): AppConfig {
   return {

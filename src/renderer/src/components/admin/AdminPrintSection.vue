@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { MAX_PRINTERS } from '@shared/config'
 import type { AppConfig, CheckResult, PrinterHealth, PrinterInfo } from '@shared/types'
 import AdminCheckResult from '@renderer/components/admin/AdminCheckResult.vue'
@@ -15,10 +16,12 @@ defineProps<{
 }>()
 defineEmits<{ testPrint: [] }>()
 
-/** 프린터 칸 i 에 고른 이름 (빈 문자열 = 1번은 Windows 기본 프린터, 2·3번은 사용 안 함) */
+/** 프린터 칸 i 에 고른 이름 (빈 문자열 = 1번은 Windows 기본 프린터, 나머지는 사용 안 함) */
 function printerAt(i: number): string {
   return form.value.print.printers[i] ?? ''
 }
+/** 보여줄 칸 수: 고른 프린터 + 다음 빈 칸 하나 (빈 칸이 상한만큼 늘어서지 않게) */
+const slotCount = computed(() => Math.min(form.value.print.printers.length + 1, MAX_PRINTERS))
 function setPrinterAt(i: number, name: string): void {
   const list = Array.from({ length: MAX_PRINTERS }, (_, k) => printerAt(k))
   list[i] = name
@@ -36,15 +39,14 @@ function setPrinterAt(i: number, name: string): void {
     </label>
     <div class="space-y-2">
       <span class="block text-sm font-bold text-charcoal">
-        프린터 (여러 대면 장마다 가장 먼저 비는 프린터로 나눠 보내요. 실제 프린터에 번호 스티커를
-        붙여 주세요)
+        프린터 (최대 {{ MAX_PRINTERS }}대. 고르면 다음 칸이 나타나요. 장마다 가장 먼저 비는 프린터로
+        나눠 보내니 실제 프린터에 번호 스티커를 붙여 주세요)
       </span>
-      <label v-for="i in MAX_PRINTERS" :key="i" class="flex items-center gap-3">
+      <label v-for="i in slotCount" :key="i" class="flex items-center gap-3">
         <span class="w-16 shrink-0 font-bold">{{ i }}번</span>
         <select
           class="field"
           :value="printerAt(i - 1)"
-          :disabled="i > 1 && !printerAt(i - 2)"
           @change="setPrinterAt(i - 1, ($event.target as HTMLSelectElement).value)"
         >
           <option value="">{{ i === 1 ? 'Windows 기본 프린터' : '사용 안 함' }}</option>
@@ -84,7 +86,7 @@ function setPrinterAt(i: number, name: string): void {
       <button class="btn-sm" :disabled="!!busy" @click="$emit('testPrint')">
         {{ busy === 'print' ? '인쇄 중...' : '저장 후 테스트 인쇄 (프린터마다 1장)' }}
       </button>
-      <span class="text-sm text-body">4x6 용지 1장이 나옵니다</span>
+      <span class="text-sm text-body">4x6 용지가 프린터마다 1장씩 나옵니다</span>
     </div>
     <AdminCheckResult v-if="result" :result="result" class="whitespace-pre-line" />
   </section>
