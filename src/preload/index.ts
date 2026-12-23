@@ -15,6 +15,7 @@ import type {
   UnlockResult,
   VideoKind
 } from '../shared/types'
+import type { UpdateState, UpdateStatus } from '../shared/update'
 
 const api = {
   getConfig: (): Promise<AppConfig> => ipcRenderer.invoke('config:get'),
@@ -42,6 +43,14 @@ const api = {
   connectDrive: (): Promise<CheckResult> => ipcRenderer.invoke('drive:connect'),
   disconnectDrive: (): Promise<void> => ipcRenderer.invoke('drive:disconnect'),
 
+  // 자동 업데이트: 상태를 한 번 받아 온 뒤에는 메인에서 바뀔 때마다 onUpdateState 로 받는다
+  updateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke('update:get'),
+  onUpdateState: (callback: (state: UpdateState) => void): (() => void) => {
+    const listener: (_event: unknown, state: UpdateState) => void = (_, state) => callback(state)
+    ipcRenderer.on('update:state', listener)
+    return () => ipcRenderer.removeListener('update:state', listener)
+  },
+
   // 관리자 잠금은 메인이 갖는다. 아래 관리용 기능은 unlockAdmin 에 성공한 뒤에만 동작한다
   unlockAdmin: (pin: string): Promise<UnlockResult> => ipcRenderer.invoke('admin:unlock', pin),
   lockAdmin: (): Promise<void> => ipcRenderer.invoke('admin:lock'),
@@ -55,6 +64,7 @@ const api = {
 
   quit: (): Promise<void> => ipcRenderer.invoke('app:quit'),
   relaunch: (): Promise<void> => ipcRenderer.invoke('app:relaunch'),
+  checkUpdate: (): Promise<void> => ipcRenderer.invoke('update:check'),
 
   log: (level: 'info' | 'warn' | 'error', message: string): void =>
     ipcRenderer.send('log', level, message)

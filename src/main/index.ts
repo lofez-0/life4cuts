@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { loadConfig, getConfig } from './config'
 import { CrashBackoff } from './crashBackoff'
 import { registerIpc, relaunchApp } from './ipc'
+import { cancelInstallOnQuit, installUpdateNow, startAutoUpdate } from './autoUpdate'
 import { log, pruneOldLogs } from './logger'
 import { startUploader } from './uploader'
 import { startDriveMaintenance } from './drive'
@@ -42,6 +43,17 @@ function quitApp(): void {
   app.quit()
 }
 
+/**
+ * 관리자가 "앱 다시 시작"을 누름. 내려받아 둔 업데이트가 있으면 설치한 뒤 다시 켜고,
+ * 없으면 그냥 다시 켠다.
+ */
+function restartApp(): void {
+  allowQuit = true
+  if (installUpdateNow()) return // 설치 파일이 앱을 끄고 다시 켠다
+  relaunchApp()
+  app.quit()
+}
+
 async function bootstrap(): Promise<void> {
   electronApp.setAppUserModelId('com.lofez.life4cuts')
   await loadConfig()
@@ -64,7 +76,10 @@ async function bootstrap(): Promise<void> {
 
   app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window))
 
-  registerIpc(() => mainWindow, quitApp)
+  registerIpc(() => mainWindow, quitApp, restartApp)
+  startAutoUpdate((state) => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('update:state', state)
+  })
   await startUploader().catch((e) => log.error('업로드 큐 시작 실패', e))
   startDriveMaintenance()
   // 첫 손님 전에 프린터 상태를 읽어 둔다 (인쇄를 보낼 때 PowerShell 을 기다리지 않게)
@@ -149,6 +164,8 @@ function createWindow(): void {
       if (!process.argv.includes(GPU_OFF_FLAG)) {
         relaunching = true
         log.error(`렌더러가 5분 안에 ${count}번 죽어 GPU 를 끄고 앱을 다시 켭니다`, details)
+        // 금방 다시 켜지는 동안 설치 파일이 끼어들면 앱이 꺼진 채로 남을 수 있어 이번에는 설치하지 않는다
+        cancelInstallOnQuit()
         relaunchApp([GPU_OFF_FLAG])
         app.exit(0)
         return
