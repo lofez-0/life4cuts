@@ -51,12 +51,17 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig({ adminPin: '135790' }, defaults).adminPin).toBe('1357')
   })
 
-  it('프린터 목록에서 빈 칸·중복을 빼고 3대까지만 둔다', () => {
+  it('프린터 목록에서 빈 칸·중복을 빼고 10대까지만 둔다', () => {
     const c = normalizeConfig(
-      { print: { printers: ['EPSON A', '', 'EPSON A', ' EPSON B ', 'C', 'D', 3] } },
+      { print: { printers: ['EPSON A', '', 'EPSON A', ' EPSON B ', 3] } },
       defaults
     )
-    expect(c.print.printers).toEqual(['EPSON A', 'EPSON B', 'C'])
+    expect(c.print.printers).toEqual(['EPSON A', 'EPSON B'])
+
+    const many = Array.from({ length: 12 }, (_, i) => `EPSON ${i + 1}`)
+    expect(normalizeConfig({ print: { printers: many } }, defaults).print.printers).toEqual(
+      many.slice(0, 10)
+    )
   })
 
   it('예전 설정의 printerName 한 개를 프린터 목록으로 옮긴다', () => {

@@ -23,6 +23,13 @@ describe('assignSheets', () => {
     )
   })
 
+  it('프린터가 10대여도 한 대에 몰리지 않고 이어서 나눈다', () => {
+    const p = slots(10)
+    expect(assignSheets(p, 6, 0, 60)).toEqual([0, 1, 2, 3, 4, 5])
+    // 다음 손님은 아직 쉬고 있는 7~10번부터
+    expect(assignSheets(p, 6, 1_000, 60)).toEqual([6, 7, 8, 9, 0, 1])
+  })
+
   it('앞 손님 사진을 뽑고 있는 프린터는 피해 간다', () => {
     const p = slots(2)
     assignSheets(p, 2, 0, 60) // 앞 손님: 0번 1장, 1번 1장

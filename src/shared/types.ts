@@ -41,7 +41,7 @@ export interface AppConfig {
   print: {
     enabled: boolean
     /**
-     * 함께 쓸 프린터 이름 (최대 MAX_PRINTERS 대, 순서 = 1번·2번·3번 프린터).
+     * 함께 쓸 프린터 이름 (최대 MAX_PRINTERS 대, 순서 = 1번·2번·3번 … 프린터).
      * 비어 있으면 Windows 기본 프린터 한 대만 쓴다.
      * 여러 대면 인쇄할 장마다 가장 먼저 비는 프린터로 나눠 보낸다.
      */
