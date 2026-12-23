@@ -9,6 +9,7 @@ import AdminStatusCards from '@renderer/components/admin/AdminStatusCards.vue'
 import AdminHealthCard from '@renderer/components/admin/AdminHealthCard.vue'
 import AdminToolsSection from '@renderer/components/admin/AdminToolsSection.vue'
 import AdminUploadSection from '@renderer/components/admin/AdminUploadSection.vue'
+import AdminUpdateCard from '@renderer/components/admin/AdminUpdateCard.vue'
 import { useAdminForm } from '@renderer/composables/useAdminForm'
 import { useAdminPin } from '@renderer/composables/useAdminPin'
 
@@ -33,7 +34,10 @@ const {
   connectDrive,
   disconnectDrive,
   testUpload,
-  reloadFrames
+  reloadFrames,
+  update,
+  updateChecking,
+  checkUpdate
 } = useAdminForm()
 
 const { unlocked, pin, message, waitSec, checking, pressDigit, erase, relock } = useAdminPin({
@@ -140,6 +144,8 @@ onBeforeUnmount(() => {
           @test-upload="testUpload"
         />
       </div>
+
+      <AdminUpdateCard :update="update" :checking="updateChecking" @check="checkUpdate" />
 
       <AdminToolsSection
         :frames-message="result?.key === 'frames' ? result.r.message : ''"

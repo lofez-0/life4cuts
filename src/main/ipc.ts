@@ -21,6 +21,7 @@ import {
 } from './session'
 import { nudgeUploader, testUpload, uploadQueueInfo } from './uploader'
 import { getHealth } from './health'
+import { checkForUpdate, updateStatus } from './autoUpdate'
 import { assertOriginalIndex, clampCopies, isAppUrl } from './ipcValidate'
 import { AdminLock, redactConfig } from './adminLock'
 
@@ -87,7 +88,11 @@ const OPEN_PATHS = ['save', 'logs', 'frames'] as const
 type OpenPathKind = (typeof OPEN_PATHS)[number]
 const LOG_LEVELS = ['info', 'warn', 'error'] as const
 
-export function registerIpc(getWindow: () => BrowserWindow | null, onQuit: () => void): void {
+export function registerIpc(
+  getWindow: () => BrowserWindow | null,
+  onQuit: () => void,
+  onRestart: () => void
+): void {
   // 손님 화면용 설정에는 관리자 PIN 과 비밀값을 넣지 않는다 (관리자 화면은 admin:getConfig)
   handle('config:get', () => redactConfig(getConfig()))
 
@@ -204,10 +209,12 @@ export function registerIpc(getWindow: () => BrowserWindow | null, onQuit: () =>
   })
 
   adminHandle('app:quit', () => onQuit())
-  adminHandle('app:relaunch', () => {
-    relaunchApp()
-    onQuit()
-  })
+  adminHandle('app:relaunch', () => onRestart())
+
+  // ── 자동 업데이트 ──
+  // 버전·상태는 누구나 읽을 수 있지만(관리자 화면이 열릴 때 첫 상태를 받아 간다), 확인은 관리자만 한다
+  handle('update:get', () => updateStatus())
+  adminHandle('update:check', () => checkForUpdate())
 
   // ── 상태 점검 (직원용 경고) ──
   handle('health:get', () => getHealth())

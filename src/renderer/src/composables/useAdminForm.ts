@@ -9,6 +9,8 @@ import type {
   PrinterHealth,
   PrinterInfo
 } from '@shared/types'
+import type { UpdateStatus } from '@shared/update'
+import { useUpdate } from './useUpdate'
 import { canvasToBlob, renderFrame } from '@renderer/lib/compositor'
 import { listCameras } from '@renderer/lib/camera'
 import { useAppStore } from '@renderer/stores/app'
@@ -48,6 +50,9 @@ export function useAdminForm(): {
   disconnectDrive: () => Promise<void>
   testUpload: () => Promise<void>
   reloadFrames: () => Promise<void>
+  update: Ref<UpdateStatus | null>
+  updateChecking: Ref<boolean>
+  checkUpdate: () => Promise<void>
 } {
   const app = useAppStore()
 
@@ -57,6 +62,7 @@ export function useAdminForm(): {
   const printerHealth = ref<PrinterHealth[]>([])
   const drive = ref<DriveStatus | null>(null)
   const cameras = ref<CameraDevice[]>([])
+  const { update, checking: updateChecking, checkUpdate } = useUpdate()
 
   /** 방금 저장에 성공했음 (잠깐 "저장했습니다" 표시) */
   const saved = ref(false)
@@ -216,6 +222,9 @@ export function useAdminForm(): {
     connectDrive,
     disconnectDrive,
     testUpload,
-    reloadFrames
+    reloadFrames,
+    update,
+    updateChecking,
+    checkUpdate
   }
 }

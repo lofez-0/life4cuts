@@ -1,6 +1,6 @@
 {
   "name": "life4cuts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "학교 축제용 인생네컷 포토부스 키오스크",
   "main": "./out/main/index.js",
   "author": "Lofez",
@@ -31,7 +31,8 @@
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",
-    "@google-cloud/storage": "^7.17.3"
+    "@google-cloud/storage": "^7.17.3",
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "3.0.0",
