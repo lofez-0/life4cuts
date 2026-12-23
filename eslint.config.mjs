@@ -26,5 +26,13 @@ export default defineConfig(
       'vue/block-lang': ['error', { script: { lang: 'ts' } }]
     }
   },
+  {
+    // 프레임 그림을 만드는 도구 (타입스크립트가 아닌 순수 JS)
+    files: ['scripts/**/*.{mjs,cjs}'],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/no-require-imports': 'off'
+    }
+  },
   eslintConfigPrettier
 )

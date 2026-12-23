@@ -25,7 +25,11 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function saveConfig(next: AppConfig): Promise<void> {
-    config.value = await window.kiosk.saveConfig(JSON.parse(JSON.stringify(next)))
+    const before = config.value?.frameDesign
+    const saved = await window.kiosk.saveConfig(JSON.parse(JSON.stringify(next)))
+    config.value = saved
+    // 프레임 디자인을 바꿨으면 앱을 다시 켜지 않아도 바로 바뀌게 다시 불러온다
+    if (saved.frameDesign !== before) await reloadFrames()
   }
 
   async function reloadFrames(): Promise<void> {

@@ -2,18 +2,21 @@ import { app } from 'electron'
 import { mkdir, readdir, readFile } from 'fs/promises'
 import { join } from 'path'
 import { parseFrame } from '../shared/frame'
-import type { FramePayload } from '../shared/types'
+import type { FrameDesign, FramePayload } from '../shared/types'
+import { getConfig } from './config'
 import { log } from './logger'
 
 // 프레임은 "폴더 하나 = 프레임 하나" 구조다.
 //   <frames>/<id>/frame.json  (+ overlay.png 등)
-// 기본 프레임은 resources/frames, 직접 만든 프레임은 userData/frames 에 둔다.
+// 기본 프레임은 resources/frames (예전 디자인은 resources/frames-old, 관리자 화면에서 고른다), 직접 만든 프레임은 userData/frames 에 둔다.
 // 같은 id 면 userData 쪽이 기본 프레임을 덮어쓴다.
 
-export const builtinFramesDir = (): string =>
-  app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'frames')
-    : join(app.getAppPath(), 'resources', 'frames')
+export const builtinFramesDir = (design: FrameDesign): string =>
+  join(
+    app.isPackaged ? join(process.resourcesPath, 'app.asar.unpacked') : app.getAppPath(),
+    'resources',
+    design === 'old' ? 'frames-old' : 'frames'
+  )
 
 export const userFramesDir = (): string => join(app.getPath('userData'), 'frames')
 
@@ -49,7 +52,7 @@ async function loadDir(dir: string): Promise<FramePayload[]> {
 export async function loadFrames(): Promise<FramePayload[]> {
   await mkdir(userFramesDir(), { recursive: true }).catch(() => {})
   const map = new Map<string, FramePayload>()
-  for (const f of await loadDir(builtinFramesDir())) map.set(f.id, f)
+  for (const f of await loadDir(builtinFramesDir(getConfig().frameDesign))) map.set(f.id, f)
   for (const f of await loadDir(userFramesDir())) map.set(f.id, f)
   return [...map.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
 }

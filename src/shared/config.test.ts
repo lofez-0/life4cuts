@@ -86,6 +86,12 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig({}, defaults).theme).toBe('default')
   })
 
+  it('프레임 디자인은 새 디자인이 기본이고 예전 디자인으로 바꿀 수 있다', () => {
+    expect(normalizeConfig({}, defaults).frameDesign).toBe('new')
+    expect(normalizeConfig({ frameDesign: 'old' }, defaults).frameDesign).toBe('old')
+    expect(normalizeConfig({ frameDesign: 'nope' }, defaults).frameDesign).toBe('new')
+  })
+
   it('업로드 방식은 gcs / drive 만 받고 Drive 클라이언트 값을 다듬는다', () => {
     const c = normalizeConfig(
       { upload: { provider: 'drive', drive: { clientId: ' id ', clientSecret: 's ' } } },

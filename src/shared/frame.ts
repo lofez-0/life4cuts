@@ -1,5 +1,5 @@
 import { kstDisplayDate } from './time'
-import type { FrameDef, FrameQr, FrameSlot, FrameText } from './types'
+import type { FrameDef, FrameFont, FrameQr, FrameSlot, FrameText } from './types'
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
@@ -11,6 +11,22 @@ export function overlayFileName(v: unknown): string | undefined {
   if (typeof v !== 'string') return undefined
   const ok = /\.png$/i.test(v) && !/[\\/:]/.test(v) && !v.startsWith('.')
   return ok ? v : undefined
+}
+
+const FONTS: readonly FrameFont[] = ['title', 'hand', 'round', 'serif', 'brush']
+
+/** 글자 꾸밈(outline, shadow): 색과 숫자가 모두 맞을 때만 쓴다. 틀리면 꾸밈만 빼고 글자는 그린다 */
+function textStyle(o: Record<string, unknown>): Pick<FrameText, 'outline' | 'shadow'> {
+  const outline = o.outline as Record<string, unknown> | undefined
+  const shadow = o.shadow as Record<string, unknown> | undefined
+  return {
+    ...(typeof outline?.color === 'string' && isNum(outline.width) && outline.width > 0
+      ? { outline: { color: outline.color, width: outline.width } }
+      : {}),
+    ...(typeof shadow?.color === 'string' && isNum(shadow.dy)
+      ? { shadow: { color: shadow.color, dy: shadow.dy } }
+      : {})
+  }
 }
 
 /**
@@ -77,9 +93,10 @@ export function parseFrame(raw: unknown, id: string): FrameDef {
           size: o.size,
           color: typeof o.color === 'string' ? o.color : '#000000',
           align: o.align === 'left' || o.align === 'right' ? o.align : 'center',
-          font: o.font === 'hand' ? 'hand' : 'title',
+          font: FONTS.find((f) => f === o.font) ?? 'title',
           ...(o.when === 'qr' ? { when: 'qr' as const } : {}),
-          ...(isNum(o.maxWidth) && o.maxWidth > 0 ? { maxWidth: o.maxWidth } : {})
+          ...(isNum(o.maxWidth) && o.maxWidth > 0 ? { maxWidth: o.maxWidth } : {}),
+          ...textStyle(o)
         }
       })
     : []

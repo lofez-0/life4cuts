@@ -24,6 +24,22 @@
   font-display: block;
   src: url('./fonts/MemomentKkukkukkR.woff2') format('woff2');
 }
+/* 아래 셋은 프레임(인쇄물)의 행사 이름에 쓴다 */
+@font-face {
+  font-family: 'BagelFatOne';
+  font-display: block;
+  src: url('./fonts/BagelFatOne-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'SongMyung';
+  font-display: block;
+  src: url('./fonts/SongMyung-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'YeonSung';
+  font-display: block;
+  src: url('./fonts/YeonSung-Regular.woff2') format('woff2');
+}
 
 @theme {
   /* 둥근 정도를 기본값보다 한 단계 낮춘다 (화면이 덜 둥글고 단정해 보이게) */

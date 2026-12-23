@@ -14,6 +14,7 @@
     "url": "https://github.com/lofez-0/life4cuts/issues"
   },
   "scripts": {
+    "frames": "electron scripts/frames/render.cjs",
     "format": "prettier --write .",
     "lint": "eslint --cache .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",

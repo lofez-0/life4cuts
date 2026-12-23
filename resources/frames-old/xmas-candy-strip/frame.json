@@ -1,0 +1,143 @@
+{
+  "name": "캔디케인 스트립",
+  "order": 5,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#ffffff",
+  "slots": [
+    {
+      "x": 78,
+      "y": 78,
+      "w": 444,
+      "h": 333,
+      "photo": 0
+    },
+    {
+      "x": 78,
+      "y": 425,
+      "w": 444,
+      "h": 333,
+      "photo": 1
+    },
+    {
+      "x": 78,
+      "y": 772,
+      "w": 444,
+      "h": 333,
+      "photo": 2
+    },
+    {
+      "x": 78,
+      "y": 1119,
+      "w": 444,
+      "h": 333,
+      "photo": 3
+    },
+    {
+      "x": 678,
+      "y": 78,
+      "w": 444,
+      "h": 333,
+      "photo": 0
+    },
+    {
+      "x": 678,
+      "y": 425,
+      "w": 444,
+      "h": 333,
+      "photo": 1
+    },
+    {
+      "x": 678,
+      "y": 772,
+      "w": 444,
+      "h": 333,
+      "photo": 2
+    },
+    {
+      "x": 678,
+      "y": 1119,
+      "w": 444,
+      "h": 333,
+      "photo": 3
+    }
+  ],
+  "texts": [
+    {
+      "text": "Merry Christmas",
+      "x": 78,
+      "y": 1520,
+      "size": 60,
+      "color": "#c8102e",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 444
+    },
+    {
+      "text": "{date} · {eventName}",
+      "x": 80,
+      "y": 1574,
+      "size": 28,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 444
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 80,
+      "y": 1690,
+      "size": 24,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "when": "qr"
+    },
+    {
+      "text": "Merry Christmas",
+      "x": 678,
+      "y": 1520,
+      "size": 60,
+      "color": "#c8102e",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 444
+    },
+    {
+      "text": "{date} · {eventName}",
+      "x": 680,
+      "y": 1574,
+      "size": 28,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "maxWidth": 444
+    },
+    {
+      "text": "QR로 사진 받기 →",
+      "x": 680,
+      "y": 1690,
+      "size": 24,
+      "color": "#1e5b3e",
+      "align": "left",
+      "font": "hand",
+      "when": "qr"
+    }
+  ],
+  "theme": "christmas",
+  "overlay": "overlay.png",
+  "qr": [
+    {
+      "x": 374,
+      "y": 1576,
+      "size": 148
+    },
+    {
+      "x": 974,
+      "y": 1576,
+      "size": 148
+    }
+  ]
+}

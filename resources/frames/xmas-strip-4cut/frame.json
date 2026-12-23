@@ -1,138 +1,140 @@
 {
-  "name": "크리스마스 스트립",
-  "order": 2,
+  "name": "꼬마전구 스트립",
+  "order": 6,
+  "theme": "christmas",
   "canvas": {
     "width": 1200,
     "height": 1800
   },
-  "background": "#ffffff",
+  "background": "#0c2b1f",
+  "overlay": "overlay.png",
   "slots": [
     {
-      "x": 40,
-      "y": 40,
-      "w": 520,
-      "h": 346,
+      "x": 78,
+      "y": 78,
+      "w": 444,
+      "h": 296,
       "photo": 0
     },
     {
-      "x": 40,
-      "y": 410,
-      "w": 520,
-      "h": 346,
+      "x": 78,
+      "y": 404,
+      "w": 444,
+      "h": 296,
       "photo": 1
     },
     {
-      "x": 40,
-      "y": 780,
-      "w": 520,
-      "h": 346,
+      "x": 78,
+      "y": 730,
+      "w": 444,
+      "h": 296,
       "photo": 2
     },
     {
-      "x": 40,
-      "y": 1150,
-      "w": 520,
-      "h": 346,
+      "x": 78,
+      "y": 1056,
+      "w": 444,
+      "h": 296,
       "photo": 3
     },
     {
-      "x": 640,
-      "y": 40,
-      "w": 520,
-      "h": 346,
+      "x": 678,
+      "y": 78,
+      "w": 444,
+      "h": 296,
       "photo": 0
     },
     {
-      "x": 640,
-      "y": 410,
-      "w": 520,
-      "h": 346,
+      "x": 678,
+      "y": 404,
+      "w": 444,
+      "h": 296,
       "photo": 1
     },
     {
-      "x": 640,
-      "y": 780,
-      "w": 520,
-      "h": 346,
+      "x": 678,
+      "y": 730,
+      "w": 444,
+      "h": 296,
       "photo": 2
     },
     {
-      "x": 640,
-      "y": 1150,
-      "w": 520,
-      "h": 346,
+      "x": 678,
+      "y": 1056,
+      "w": 444,
+      "h": 296,
       "photo": 3
     }
   ],
   "texts": [
     {
-      "text": "Merry Christmas",
-      "x": 38,
-      "y": 1612,
-      "size": 50,
+      "text": "{eventName}",
+      "x": 80,
+      "y": 1541,
+      "size": 72,
       "color": "#c8102e",
       "align": "left",
-      "font": "hand"
+      "font": "brush",
+      "maxWidth": 440
     },
     {
-      "text": "{date} · {eventName}",
-      "x": 40,
-      "y": 1669,
-      "size": 26,
+      "text": "{date}",
+      "x": 81,
+      "y": 1630,
+      "size": 42,
       "color": "#1e5b3e",
       "align": "left",
-      "font": "hand"
+      "font": "brush"
     },
     {
-      "text": "QR로 사진 받기 →",
-      "x": 40,
-      "y": 1713,
-      "size": 24,
-      "color": "#1e5b3e",
+      "text": "사진 받기 →",
+      "x": 81,
+      "y": 1688,
+      "size": 36,
+      "color": "#c8102e",
       "align": "left",
       "font": "hand",
       "when": "qr"
     },
     {
-      "text": "Merry Christmas",
-      "x": 638,
-      "y": 1612,
-      "size": 50,
+      "text": "{eventName}",
+      "x": 680,
+      "y": 1541,
+      "size": 72,
       "color": "#c8102e",
       "align": "left",
-      "font": "hand"
+      "font": "brush",
+      "maxWidth": 440
     },
     {
-      "text": "{date} · {eventName}",
-      "x": 640,
-      "y": 1669,
-      "size": 26,
+      "text": "{date}",
+      "x": 681,
+      "y": 1630,
+      "size": 42,
       "color": "#1e5b3e",
       "align": "left",
-      "font": "hand"
+      "font": "brush"
     },
     {
-      "text": "QR로 사진 받기 →",
-      "x": 640,
-      "y": 1713,
-      "size": 24,
-      "color": "#1e5b3e",
+      "text": "사진 받기 →",
+      "x": 681,
+      "y": 1688,
+      "size": 36,
+      "color": "#c8102e",
       "align": "left",
       "font": "hand",
       "when": "qr"
     }
   ],
-  "theme": "christmas",
-  "overlay": "overlay.png",
   "qr": [
     {
-      "x": 420,
-      "y": 1583,
+      "x": 376,
+      "y": 1580,
       "size": 148
     },
     {
-      "x": 1020,
-      "y": 1583,
+      "x": 976,
+      "y": 1580,
       "size": 148
     }
   ]

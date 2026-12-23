@@ -5,11 +5,16 @@ export type UploadProvider = 'gcs' | 'drive'
 /** 화면 테마. default = 기본(흰 바탕), christmas = 크리스마스 */
 export type ThemeId = 'default' | 'christmas'
 
+/** 기본 프레임의 디자인. new = 새 디자인, old = 바꾸기 전(1.1.0까지) 디자인 */
+export type FrameDesign = 'new' | 'old'
+
 export interface AppConfig {
   /** 화면과 프레임에 들어가는 행사 이름 */
   eventName: string
   /** 화면 테마 (관리자 화면에서 켜고 끈다) */
   theme: ThemeId
+  /** 기본 프레임을 새 디자인으로 쓸지, 바꾸기 전 디자인으로 쓸지 */
+  frameDesign: FrameDesign
   /** 사진을 저장할 폴더 */
   saveDir: string
   /** 전체 화면 키오스크 모드 (개발 모드에서는 무시) */
@@ -71,6 +76,9 @@ export interface FrameSlot {
   photo: number
 }
 
+/** 프레임 글자 글꼴: 기본(나눔스퀘어라운드), 손글씨(꾹꾹체), 통통(베이글팻원), 세리프(송명), 붓글씨(연성) */
+export type FrameFont = 'title' | 'hand' | 'round' | 'serif' | 'brush'
+
 export interface FrameText {
   /** {eventName}, {date} 치환 가능 */
   text: string
@@ -79,11 +87,15 @@ export interface FrameText {
   size: number
   color: string
   align: 'left' | 'center' | 'right'
-  font: 'title' | 'hand'
+  font: FrameFont
   /** 'qr' 이면 QR 이 인쇄될 때만 그린다 (예: "QR로 사진 받기 →") */
   when?: 'qr'
   /** 글자가 쓸 수 있는 최대 폭(px). 넘으면 글자를 줄인다 (없으면 종이 끝·QR 까지) */
   maxWidth?: number
+  /** 글자 둘레 테두리 (스티커처럼 보이게) */
+  outline?: { color: string; width: number }
+  /** 글자 아래로 dy 만큼 내려 겹친 두께 (도톰하게 보이게) */
+  shadow?: { color: string; dy: number }
 }
 
 /** QR 을 인쇄할 자리 (정사각형). size 안에 흰 여백 2칸이 포함된다 */

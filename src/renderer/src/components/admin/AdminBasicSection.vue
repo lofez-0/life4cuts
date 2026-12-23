@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ADMIN_PIN_LENGTH, isAdminPin } from '@shared/config'
 import type { AppConfig } from '@shared/types'
 
-/** 관리자 설정: 기본 (행사 이름, 테마, 저장 폴더, 시간, PIN, 키오스크 모드) */
+/** 관리자 설정: 기본 (행사 이름, 테마, 프레임 디자인, 저장 폴더, 시간, PIN, 키오스크 모드) */
 const form = defineModel<AppConfig>('form', { required: true })
 
 const pinOk = computed(() => isAdminPin(form.value.adminPin))
@@ -40,6 +40,21 @@ async function pickFolder(): Promise<void> {
         <b>크리스마스 테마</b>
         <span class="text-sm text-body">
           — 홈 화면·버튼 색·눈 장식과 크리스마스 프레임으로 바뀝니다 (저장하면 바로 적용)</span
+        >
+      </span>
+    </label>
+    <label class="flex items-center gap-3">
+      <input
+        type="checkbox"
+        class="h-5 w-5"
+        :checked="form.frameDesign === 'new'"
+        @change="form.frameDesign = ($event.target as HTMLInputElement).checked ? 'new' : 'old'"
+      />
+      <span>
+        <b>새 프레임 디자인</b>
+        <span class="text-sm text-body">
+          — 끄면 바꾸기 전 디자인으로 돌아갑니다. 직접 추가한 프레임은 그대로입니다 (저장하면 바로
+          적용)</span
         >
       </span>
     </label>

@@ -12,9 +12,10 @@ import {
   textMaxWidth
 } from './frame'
 
-const framesDir = join(__dirname, '../../resources/frames')
+const resources = join(__dirname, '../../resources')
 
-describe('기본 프레임', () => {
+describe.each(['frames', 'frames-old'])('기본 프레임 (%s)', (dir) => {
+  const framesDir = join(resources, dir)
   const ids = readdirSync(framesDir)
 
   it('세 개 이상 있다', () => {
@@ -43,6 +44,11 @@ describe('기본 프레임', () => {
       }
     })
   }
+})
+
+it('새 디자인과 예전 디자인의 프레임 id 가 같다', () => {
+  const ids = (dir: string): string[] => readdirSync(join(resources, dir)).sort()
+  expect(ids('frames-old')).toEqual(ids('frames'))
 })
 
 describe('parseFrame', () => {
@@ -157,6 +163,32 @@ describe('parseFrame qr', () => {
     )
     expect(f.qr).toEqual([{ x: 1000, y: 1553, size: 148 }])
     expect(f.texts[0].when).toBe('qr')
+  })
+  it('글꼴과 글자 꾸밈을 읽고, 잘못된 값은 기본으로 되돌린다', () => {
+    const text = { text: '{eventName}', x: 1, y: 1, size: 10 }
+    const f = parseFrame(
+      {
+        ...base,
+        texts: [
+          {
+            ...text,
+            font: 'round',
+            outline: { color: '#fff', width: 8 },
+            shadow: { color: '#000', dy: 5 }
+          },
+          { ...text, font: '없는 글꼴', outline: { color: '#fff' }, shadow: 'x' }
+        ]
+      },
+      't'
+    )
+    expect(f.texts[0]).toMatchObject({
+      font: 'round',
+      outline: { color: '#fff', width: 8 },
+      shadow: { color: '#000', dy: 5 }
+    })
+    expect(f.texts[1].font).toBe('title')
+    expect(f.texts[1].outline).toBeUndefined()
+    expect(f.texts[1].shadow).toBeUndefined()
   })
   it('qr 이 없으면 빈 배열', () => {
     expect(parseFrame(base, 't').qr).toEqual([])

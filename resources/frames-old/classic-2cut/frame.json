@@ -1,0 +1,45 @@
+{
+  "name": "클래식 2컷",
+  "order": 1,
+  "canvas": {
+    "width": 1200,
+    "height": 1800
+  },
+  "background": "#ffffff",
+  "slots": [
+    {
+      "x": 60,
+      "y": 60,
+      "w": 1080,
+      "h": 720,
+      "photo": 0
+    },
+    {
+      "x": 60,
+      "y": 820,
+      "w": 1080,
+      "h": 720,
+      "photo": 1
+    }
+  ],
+  "texts": [
+    {
+      "text": "{eventName}",
+      "x": 600,
+      "y": 1660,
+      "size": 72,
+      "color": "#111111",
+      "align": "center",
+      "font": "title"
+    },
+    {
+      "text": "{date}",
+      "x": 600,
+      "y": 1735,
+      "size": 40,
+      "color": "#737373",
+      "align": "center",
+      "font": "hand"
+    }
+  ]
+}

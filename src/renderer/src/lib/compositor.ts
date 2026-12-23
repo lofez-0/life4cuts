@@ -1,6 +1,6 @@
 import QRCode from 'qrcode'
 import { coverCrop, fillTemplate, qrEdges, textMaxWidth } from '@shared/frame'
-import type { FramePayload, FrameQr } from '@shared/types'
+import type { FrameFont, FramePayload, FrameQr } from '@shared/types'
 
 // 프레임 정의 + 고른 사진 → 한 장의 결과 이미지.
 // 1) 배경색 2) 사진(필터 적용, cover 로 잘라 넣기) 3) overlay PNG 4) 글자 5) 사진 받기 QR 순서로 그린다.
@@ -91,12 +91,24 @@ function overlayFor(frame: FramePayload): Promise<HTMLImageElement> | null {
   return p
 }
 
+/** 행사 이름에 글꼴에 없는 글자가 있으면 그 글자만 나눔스퀘어라운드로 그린다 */
+const fontCss: Record<FrameFont, (size: number) => string> = {
+  title: (s) => `800 ${s}px NanumSquareRound`,
+  hand: (s) => `${s}px Memoment, NanumSquareRound`,
+  round: (s) => `${s}px BagelFatOne, NanumSquareRound`,
+  serif: (s) => `${s}px SongMyung, NanumSquareRound`,
+  brush: (s) => `${s}px YeonSung, NanumSquareRound`
+}
+
 export async function ensureFonts(): Promise<void> {
   await Promise.allSettled([
     document.fonts.load('800 40px NanumSquareRound'),
     document.fonts.load('700 40px NanumSquareRound'),
     document.fonts.load('400 40px NanumSquareRound'),
-    document.fonts.load('40px Memoment')
+    document.fonts.load('40px Memoment'),
+    document.fonts.load('40px BagelFatOne'),
+    document.fonts.load('40px SongMyung'),
+    document.fonts.load('40px YeonSung')
   ])
 }
 
@@ -148,20 +160,33 @@ export async function renderFrame(target: HTMLCanvasElement, opts: ComposeOption
   const hasQr = frame.qr.length > 0 && opts.qrUrl !== null
   for (const t of frame.texts) {
     if (t.when === 'qr' && !hasQr) continue
-    ctx.fillStyle = t.color
     ctx.textAlign = t.align
     ctx.textBaseline = 'middle'
-    const font = (size: number): string =>
-      t.font === 'hand' ? `${size}px Memoment` : `800 ${size}px NanumSquareRound`
+    const font = fontCss[t.font]
     const text = fillTemplate(t.text, { eventName, date })
-    // 행사 이름이 길면 종이 밖이나 QR 위로 넘치지 않게 글자를 줄인다 (최대 60%까지, 그래도 길면 좁힌다)
+    // 행사 이름이 길면 종이 밖이나 QR 위로 넘치지 않게 글자를 줄인다 (최대 45%까지, 그래도 길면 좁힌다)
     const maxWidth = textMaxWidth(t, frame.canvas.width, hasQr ? frame.qr : [])
     let size = t.size
     ctx.font = font(size)
-    while (size > t.size * 0.6 && ctx.measureText(text).width > maxWidth) {
+    while (size > t.size * 0.45 && ctx.measureText(text).width > maxWidth) {
       size -= 1
       ctx.font = font(size)
     }
+    // 줄어든 글자에는 테두리와 두께도 같은 비율로
+    const k = size / t.size
+    const dy = t.shadow ? t.shadow.dy * k : 0
+    if (t.outline) {
+      ctx.strokeStyle = t.outline.color
+      ctx.lineWidth = t.outline.width * k * 2
+      ctx.lineJoin = 'round'
+      ctx.strokeText(text, t.x, t.y, maxWidth)
+      if (dy) ctx.strokeText(text, t.x, t.y + dy, maxWidth)
+    }
+    if (t.shadow) {
+      ctx.fillStyle = t.shadow.color
+      ctx.fillText(text, t.x, t.y + dy, maxWidth)
+    }
+    ctx.fillStyle = t.color
     ctx.fillText(text, t.x, t.y, maxWidth)
   }
 

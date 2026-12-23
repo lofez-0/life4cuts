@@ -6,6 +6,15 @@ Memoment Kkukkukk (MemomentKkukkukkR.woff2)
 Copyright (c) 2019 WISEFONT. All rights reserved.
 Font designed by WISEFONT.
 
+Bagel Fat One (BagelFatOne-Regular.woff2)
+Copyright 2022 The Bagel Fat Project Authors (https://github.com/JAMO-TYPEFACE/BagelFat)
+
+Song Myung (SongMyung-Regular.woff2)
+Copyright 2018 The SongMyung Project Authors
+
+Yeon Sung (YeonSung-Regular.woff2)
+Copyright 2018 The BM YEONSUNG Project Authors
+
 These Font Software are licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://openfontlicense.org
