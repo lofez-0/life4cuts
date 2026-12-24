@@ -81,7 +81,6 @@ function onTick(): void {
     if (++workingSec >= WORKING_LIMIT_SEC) {
       logError(`완성 사진 만들기가 ${WORKING_LIMIT_SEC}초 넘게 끝나지 않았습니다`)
       phase.value = 'error'
-      session.busy = false
     }
     return
   }
@@ -100,7 +99,6 @@ onMounted(async () => {
     phase.value = 'error'
     return
   }
-  session.busy = true
   // 세션이 비워져도 끝까지 쓸 수 있게 필요한 값을 지금 받아 둔다
   const filterCss = findFilter(session.filterId).css
   const shots = session.selectedShots
@@ -138,8 +136,6 @@ onMounted(async () => {
   } catch (err) {
     logError('결과 만들기 실패', err)
     if (!disposed) phase.value = 'error'
-  } finally {
-    if (!disposed && session.id === sid) session.busy = false
   }
 })
 

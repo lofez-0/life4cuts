@@ -66,7 +66,6 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 async function startShooting(): Promise<void> {
   if (phase.value !== 'ready' || camera.state.value !== 'ready') return
   phase.value = 'shooting'
-  session.busy = true
   startError.value = ''
 
   try {
@@ -75,7 +74,6 @@ async function startShooting(): Promise<void> {
     logError('세션 시작 실패', err)
     startError.value = '저장 공간에 문제가 있어요. 직원에게 알려주세요.'
     phase.value = 'ready'
-    session.busy = false
     return
   }
   const sid = session.id
@@ -137,7 +135,6 @@ async function startShooting(): Promise<void> {
   if (gone() || result === 'cancelled') return
   session.timelapse = frames
   session.liveClips = liveClips
-  session.busy = false
 
   const enough = !!session.frame && session.shots.length >= session.frame.photoCount
   if (result === 'done' || enough) {
@@ -147,7 +144,7 @@ async function startShooting(): Promise<void> {
     if (!gone()) router.replace('/select')
     return
   }
-  // 카메라가 돌아오지 않거나 계속 실패: 멈춘 채로 두지 않고 안내한다 (자동으로 처음 화면으로도 간다)
+  // 카메라가 돌아오지 않거나 계속 실패: 멈춘 채로 두지 않고 안내한다 ('처음으로' 버튼을 보여 준다)
   logError(`촬영을 끝내지 못했습니다 (${session.shots.length}/${totalShots.value}장)`)
   phase.value = 'failed'
   startError.value = '카메라에 문제가 생겼어요. 직원에게 알려주세요.'
@@ -160,7 +157,6 @@ function giveUp(): void {
 onMounted(() => void camera.start())
 onBeforeUnmount(() => {
   cancelled = true
-  session.busy = false
   void recording?.stop()
   void clips?.stop()
   recording = null

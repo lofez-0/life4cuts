@@ -10,22 +10,15 @@ import FilterView from '@renderer/views/FilterView.vue'
 import DoneView from '@renderer/views/DoneView.vue'
 import AdminView from '@renderer/views/AdminView.vue'
 
-declare module 'vue-router' {
-  interface RouteMeta {
-    /** 오래 가만히 있으면 처음 화면으로 돌아가는 화면인지 */
-    idle?: boolean
-  }
-}
-
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView },
-    { path: '/frame', name: 'frame', component: FrameView, meta: { idle: true } },
-    { path: '/copies', name: 'copies', component: CopiesView, meta: { idle: true } },
-    { path: '/capture', name: 'capture', component: CaptureView, meta: { idle: true } },
-    { path: '/select', name: 'select', component: SelectView, meta: { idle: true } },
-    { path: '/filter', name: 'filter', component: FilterView, meta: { idle: true } },
+    { path: '/frame', name: 'frame', component: FrameView },
+    { path: '/copies', name: 'copies', component: CopiesView },
+    { path: '/capture', name: 'capture', component: CaptureView },
+    { path: '/select', name: 'select', component: SelectView },
+    { path: '/filter', name: 'filter', component: FilterView },
     { path: '/done', name: 'done', component: DoneView },
     { path: '/admin', name: 'admin', component: AdminView },
     { path: '/:pathMatch(.*)*', redirect: '/' }

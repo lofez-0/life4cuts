@@ -21,8 +21,6 @@ export interface AppConfig {
   kiosk: boolean
   /** 관리자 화면 PIN */
   adminPin: string
-  /** 손님이 아무것도 하지 않을 때 처음 화면으로 돌아가는 시간(초) */
-  idleTimeoutSec: number
   /** 완료 화면에서 처음으로 돌아가는 시간(초) */
   doneTimeoutSec: number
   camera: {
