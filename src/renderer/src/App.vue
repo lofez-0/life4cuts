@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from './stores/app'
 import { useSessionStore } from './stores/session'
 import { logError } from './lib/log'
-import { endSession } from './lib/endSession'
 
 // 화면은 1920x1080 기준으로 만들고, 실제 모니터 크기에 맞게 통째로 확대/축소한다.
 // 어떤 해상도의 모니터를 받아도 배치가 깨지지 않는다.
@@ -26,27 +25,6 @@ const loadError = ref('')
 
 function fit(): void {
   scale.value = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H)
-}
-
-// --- 가만히 있으면 처음 화면으로 ---
-const WARN_SEC = 10
-const lastActivity = ref(Date.now())
-const now = ref(Date.now())
-const idleLeft = computed(() => {
-  const limit = app.config?.idleTimeoutSec ?? 90
-  return Math.ceil(limit - (now.value - lastActivity.value) / 1000)
-})
-const idleActive = computed(() => !!route.meta.idle && !session.busy)
-const showIdleWarning = computed(() => idleActive.value && idleLeft.value <= WARN_SEC)
-
-function touch(): void {
-  lastActivity.value = Date.now()
-}
-
-let tick: ReturnType<typeof setInterval> | null = null
-
-function goHome(): void {
-  void endSession(router)
 }
 
 // --- 화면이 바뀐 직후 잠깐 터치를 막는다 ---
@@ -86,14 +64,6 @@ onMounted(async () => {
   fit()
   window.addEventListener('resize', fit)
   window.addEventListener('keydown', onKey)
-  for (const ev of ['pointerdown', 'keydown', 'touchstart'] as const) {
-    window.addEventListener(ev, touch, { capture: true, passive: true })
-  }
-  tick = setInterval(() => {
-    now.value = Date.now()
-    if (!idleActive.value) lastActivity.value = now.value
-    else if (idleLeft.value <= 0) goHome()
-  }, 500)
 
   try {
     await app.load()
@@ -108,7 +78,6 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', fit)
   window.removeEventListener('keydown', onKey)
-  if (tick) clearInterval(tick)
   if (unlockTimer) clearTimeout(unlockTimer)
 })
 </script>
@@ -138,21 +107,6 @@ onBeforeUnmount(() => {
 
       <!-- 화면 전환 직후 잠깐 탭을 받지 않는 투명한 막 (두 번 누르기 방지) -->
       <div v-if="inputLocked" class="absolute inset-0 z-[250]" aria-hidden="true" />
-
-      <!-- 가만히 있을 때 경고 (투명한 채로 남아 터치를 막는 일이 없게 <transition> 을 쓰지 않는다) -->
-      <div
-        v-if="showIdleWarning"
-        class="route-fade-in absolute inset-0 z-[300] flex items-center justify-center bg-black/50 backdrop-blur-sm"
-        @pointerdown="touch"
-      >
-        <div class="rounded-3xl bg-canvas px-24 py-16 text-center shadow-2xl">
-          <p class="text-5xl font-extrabold">아직 계신가요?</p>
-          <p class="mt-6 text-3xl text-body">
-            <b class="text-ink">{{ Math.max(idleLeft, 0) }}초</b> 뒤에 처음 화면으로 돌아가요
-          </p>
-          <button class="btn mt-12">계속하기</button>
-        </div>
-      </div>
     </div>
 
     <!-- 관리자용 숨은 버튼: 모니터 비율과 상관없이 실제 화면 왼쪽 위 모서리에 둔다 -->

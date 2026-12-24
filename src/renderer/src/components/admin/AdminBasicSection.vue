@@ -65,11 +65,7 @@ async function pickFolder(): Promise<void> {
         <button class="btn-sm-ghost shrink-0" @click="pickFolder">찾기</button>
       </div>
     </label>
-    <div class="grid grid-cols-3 gap-3">
-      <label class="block">
-        <span class="mb-1 block text-sm font-bold text-charcoal">무입력 시 처음으로(초)</span>
-        <input v-model.number="form.idleTimeoutSec" type="number" class="field" />
-      </label>
+    <div class="grid grid-cols-2 gap-3">
       <label class="block">
         <span class="mb-1 block text-sm font-bold text-charcoal">완료 화면 유지(초)</span>
         <input v-model.number="form.doneTimeoutSec" type="number" class="field" />

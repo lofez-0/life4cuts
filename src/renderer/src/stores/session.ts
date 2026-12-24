@@ -27,8 +27,6 @@ export const useSessionStore = defineStore('session', () => {
   const timelapse = shallowRef<TimelapseFrame[] | null>(null)
   /** 사진 번호별 셔터 직전 장면 (프레임 영상용, 없으면 null) */
   const liveClips = shallowRef<Map<number, Blob[]> | null>(null)
-  /** 촬영·합성처럼 손님이 기다리는 중이면 true (자동으로 처음 화면 가기 멈춤) */
-  const busy = ref(false)
   let pendingSaves: Promise<void>[] = []
 
   const frame = computed(() => app.frameById(frameId.value))
@@ -47,7 +45,6 @@ export const useSessionStore = defineStore('session', () => {
     filterId.value = 'original'
     timelapse.value = null
     liveClips.value = null
-    busy.value = false
     pendingSaves = []
   }
 
@@ -86,7 +83,6 @@ export const useSessionStore = defineStore('session', () => {
     filterId,
     timelapse,
     liveClips,
-    busy,
     frame,
     selectedShots,
     reset,

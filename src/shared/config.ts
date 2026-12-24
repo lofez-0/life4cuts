@@ -20,7 +20,6 @@ export function defaultConfig(saveDir: string): AppConfig {
     saveDir,
     kiosk: true,
     adminPin: '0000',
-    idleTimeoutSec: 90,
     doneTimeoutSec: 60,
     camera: { label: '', mirror: true },
     capture: { shots: 6, countdownSec: 5, timelapse: true, liveVideo: true },
@@ -83,7 +82,6 @@ export function normalizeConfig(raw: unknown, defaults: AppConfig): AppConfig {
     saveDir: str(r.saveDir, defaults.saveDir).trim() || defaults.saveDir,
     kiosk: bool(r.kiosk, defaults.kiosk),
     adminPin: pin.length >= ADMIN_PIN_LENGTH ? pin.slice(0, ADMIN_PIN_LENGTH) : defaults.adminPin,
-    idleTimeoutSec: clampInt(r.idleTimeoutSec, 30, 600, defaults.idleTimeoutSec),
     doneTimeoutSec: clampInt(r.doneTimeoutSec, 15, 600, defaults.doneTimeoutSec),
     camera: {
       label: str(cam.label, defaults.camera.label),
