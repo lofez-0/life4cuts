@@ -197,7 +197,7 @@ export interface AdminStatus {
   framesDir: string
 }
 
-/** 직원용 상태 경고 한 줄 (대기 화면 구석·관리자 화면에 보인다) */
+/** 직원용 상태 경고 한 줄 (관리자 화면에만 보인다) */
 export interface HealthItem {
   level: 'warn' | 'error'
   text: string
