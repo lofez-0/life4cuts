@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { assignSheets, countByPrinter, isPrinterUsable, type PrinterSlot } from './printPlan'
+import {
+  assignSheets,
+  countByPrinter,
+  isPrinterUsable,
+  planMoves,
+  type PrinterSlot
+} from './printPlan'
 
 const slots = (n: number): PrinterSlot[] =>
   Array.from({ length: n }, (_, index) => ({ index, busyUntil: 0, down: false }))
@@ -88,5 +94,36 @@ describe('isPrinterUsable', () => {
       'Paused'
     ])
       expect(isPrinterUsable(s)).toBe(false)
+  })
+})
+
+describe('planMoves', () => {
+  const lanes = (
+    ...v: [load: number, movable: number, blocked?: boolean][]
+  ): Parameters<typeof planMoves>[0] =>
+    v.map(([load, movable, blocked = false], index) => ({ index, load, movable, blocked }))
+  const moves = (...v: Parameters<typeof lanes>): Record<number, number> =>
+    Object.fromEntries(planMoves(lanes(...v)))
+
+  it('1장 차이는 그대로 둔다', () => {
+    expect(moves([2, 1], [1, 0], [2, 1])).toEqual({})
+  })
+
+  it('돌아온 프린터에 고르게 나눠 준다', () => {
+    expect(moves([0, 0], [6, 5], [6, 5])).toEqual({ 1: 2, 2: 2 })
+  })
+
+  it('못 쓰는 프린터의 장은 받는 쪽이 3장이 될 때까지만 옮긴다', () => {
+    expect(moves([19, 18, true], [1, 0], [1, 0, true])).toEqual({ 0: 2 })
+    expect(moves([19, 18, true], [3, 2], [1, 0, true])).toEqual({})
+  })
+
+  it('모두 못 쓰면 모두에게 고르게 나눈다', () => {
+    expect(moves([1, 0, true], [19, 18, true], [1, 0, true])).toEqual({ 1: 12 })
+  })
+
+  it('옮길 수 있는 장이 없으면 빼지 않는다', () => {
+    expect(moves([5, 0], [0, 0])).toEqual({})
+    expect(moves()).toEqual({})
   })
 })

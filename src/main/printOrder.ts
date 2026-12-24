@@ -23,7 +23,7 @@ export interface Sheet {
   state: SheetState
   /** 대기열에 넣은 시각 */
   sentAt: number
-  /** 다른 프린터로 옮긴 횟수 */
+  /** 뽑는 중에 꺼내서 다른 프린터로 옮긴 횟수 (기다리다 옮긴 것은 세지 않는다) */
   moves: number
   /** failed·stuck 일 때 이유 */
   error?: string
