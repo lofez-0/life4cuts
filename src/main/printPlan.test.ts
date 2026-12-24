@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { assignSheets, countByPrinter, isPrinterUsable, type PrinterSlot } from './printPlan'
+import {
+  assignSheets,
+  countByPrinter,
+  isPrinterUsable,
+  planRebalance,
+  type PrinterSlot
+} from './printPlan'
 
 const slots = (n: number): PrinterSlot[] =>
   Array.from({ length: n }, (_, index) => ({ index, busyUntil: 0, down: false }))
@@ -88,5 +94,28 @@ describe('isPrinterUsable', () => {
       'Paused'
     ])
       expect(isPrinterUsable(s)).toBe(false)
+  })
+})
+
+describe('planRebalance', () => {
+  const lanes = (...v: [number, number][]): Parameters<typeof planRebalance>[0] =>
+    v.map(([load, movable], index) => ({ index, load, movable }))
+
+  it('1장 차이는 그대로 둔다', () => {
+    expect(planRebalance(lanes([2, 1], [1, 0], [2, 1])).size).toBe(0)
+  })
+
+  it('돌아온 프린터에 고르게 나눠 준다', () => {
+    expect(planRebalance(lanes([0, 0], [6, 5], [6, 5]))).toEqual(
+      new Map([
+        [1, 2],
+        [2, 2]
+      ])
+    )
+  })
+
+  it('옮길 수 있는 장이 없으면 빼지 않는다', () => {
+    expect(planRebalance(lanes([5, 0], [0, 0])).size).toBe(0)
+    expect(planRebalance([]).size).toBe(0)
   })
 })

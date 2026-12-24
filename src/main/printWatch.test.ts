@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import {
+  HOLD_PRINTING_MS,
   JOB,
   MOVE_AFTER_MS,
   STALL_RECHECK_MS,
   forgetJobs,
   initialWatch,
+  isWaitingJob,
   jobReason,
   judgeLane,
   parseHealth,
   shouldMoveJobs,
+  shouldTakePrinting,
   stallLimitMs,
   statusReason,
   type LaneWatch,
@@ -16,7 +19,7 @@ import {
 } from './printWatch'
 
 const SEC = 60
-const LIMIT = stallLimitMs(SEC) // 150초
+const LIMIT = stallLimitMs(SEC) // 240초
 
 const job = (id: number, status: number = JOB.Printing): QueueJob => ({
   id,
@@ -44,8 +47,8 @@ function run(
 }
 
 describe('stallLimitMs', () => {
-  it('2장 뽑을 시간 + 30초', () => {
-    expect(stallLimitMs(60)).toBe(150_000)
+  it('2장 뽑을 시간 + 2분', () => {
+    expect(stallLimitMs(60)).toBe(240_000)
   })
 })
 
@@ -219,5 +222,22 @@ describe('parseHealth', () => {
 
   it('빈 출력이면 빈 결과', () => {
     expect(parseHealth('').printers.size).toBe(0)
+  })
+})
+
+describe('뽑는 중인 장', () => {
+  it('프린터가 손댄 작업은 기다리는 장이 아니다', () => {
+    expect(isWaitingJob(0)).toBe(true)
+    expect(isWaitingJob(JOB.PaperOut)).toBe(true)
+    expect(isWaitingJob(JOB.Printing | JOB.Retained)).toBe(false)
+    expect(isWaitingJob(JOB.Spooling)).toBe(false)
+    expect(isWaitingJob(JOB.Deleting)).toBe(false)
+  })
+
+  it('문제가 오래 이어질 때만 꺼낸다', () => {
+    const w = { ...initialWatch(), problemSince: 1000 }
+    expect(shouldTakePrinting(initialWatch(), 10 * HOLD_PRINTING_MS)).toBe(false)
+    expect(shouldTakePrinting(w, 1000 + HOLD_PRINTING_MS - 1)).toBe(false)
+    expect(shouldTakePrinting(w, 1000 + HOLD_PRINTING_MS)).toBe(true)
   })
 })

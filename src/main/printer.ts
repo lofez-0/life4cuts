@@ -7,14 +7,19 @@ import { pathToFileURL } from 'url'
 import type { CheckResult, PrintStatus, PrinterHealth, PrinterInfo } from '../shared/types'
 import { getConfig } from './config'
 import { log } from './logger'
+import { findSavedPhoto } from './printAdopt'
 import { findDocName, makeDocName, newSheet, summarizeSheets, type Sheet } from './printOrder'
-import { assignSheets, countByPrinter, type PrinterSlot } from './printPlan'
+import { assignSheets, countByPrinter, planRebalance, type PrinterSlot } from './printPlan'
 import {
+  BUSY_JOB,
+  JOB,
   forgetJobs,
   initialWatch,
+  isWaitingJob,
   judgeLane,
   parseHealth,
   shouldMoveJobs,
+  shouldTakePrinting,
   statusReason,
   type HealthSnapshot,
   type LaneProblem,
@@ -40,6 +45,9 @@ import {
 // - 못 쓰는 프린터는 나아질 때까지 새 장을 주지 않는다
 // - 그 대기열에 걸린 우리 장은 (다른 프린터가 있으면) Remove-PrintJob 으로 꺼내 다른 프린터로 다시 보낸다.
 //   장마다 인쇄 페이지 <title> 을 따로 붙여서 Windows 대기열 문서 이름으로 알아본다 (printOrder.ts)
+//   · 기다리는 장은 바로 옮기고, 뽑는 중인 장은 문제가 오래 이어질 때만 꺼낸다 (두 번 나오거나 막히지 않게)
+// - 쓸 수 있는 프린터끼리 밀린 장수가 2장 이상 차이 나면 기다리는 장을 옮겨 고르게 맞춘다
+// - 앱을 다시 켰을 때 대기열에 남아 있던 우리 장은 저장 폴더에서 사진을 찾아 이어받는다 (printAdopt.ts)
 // - 프린터가 한 대뿐이면 지우지 않고 "확인 필요"로만 알린다 (직원이 용지를 넣으면 그대로 나온다)
 
 const PAGE_4X6_MICRONS = { width: 101_600, height: 152_400 }
@@ -53,7 +61,7 @@ const HEALTH_INTERVAL_MS = 10_000
 const HEALTH_STALE_MS = 60_000
 /** PowerShell 이 이보다 오래 걸리면 포기한다 */
 const POWERSHELL_TIMEOUT_MS = 15_000
-/** 한 장을 다른 프린터로 옮기는 최대 횟수 (고장 난 프린터들 사이를 계속 오가지 않게) */
+/** 뽑는 중인 장을 꺼내 옮기는 최대 횟수 (고장 난 프린터들 사이를 계속 오가지 않게) */
 const MAX_MOVES = 2
 /** 끝난 손님 기록을 지우는 시간 */
 const ORDER_KEEP_MS = 6 * 60 * 60_000
@@ -95,6 +103,8 @@ const lanes = new Map<string, Lane>()
 const orders = new Map<string, Order>()
 /** 문서 이름 → 그 장 (지금 이름과 앞서 버린 이름 모두) */
 const docs = new Map<string, { order: Order; sheet: Sheet }>()
+/** 사진을 못 찾아서 이어받지 않기로 한 문서 이름 (점검 때마다 폴더를 뒤지지 않게) */
+const strangers = new Set<string>()
 
 /** 설정된 프린터 이름들. 비어 있으면 '' 하나 = Windows 기본 프린터 */
 function printerNames(): string[] {
@@ -154,11 +164,17 @@ const HEALTH_SCRIPT = [
   '[pscustomobject]@{ d=$d; p=$p } | ConvertTo-Json -Compress -Depth 4'
 ].join('; ')
 
-/** 프린터 이름·작업 ID 는 따옴표 문제가 없도록 환경 변수로 넘긴다. 지운 작업 ID 를 JSON 배열로 낸다 */
+/**
+ * 프린터 이름·작업 ID 는 따옴표 문제가 없도록 환경 변수로 넘긴다. 지운 작업 ID 를 JSON 배열로 낸다.
+ * 상태를 읽은 뒤에 막 뽑기 시작했을 수 있어서 지우기 직전에 한 번 더 보고, L4C_FORCED 가 아니면 건너뛴다.
+ */
 const REMOVE_SCRIPT = [
   '[Console]::OutputEncoding=[Text.Encoding]::UTF8',
   '$ok=@()',
-  "foreach ($i in ($env:L4C_JOBS -split ',')) { try { Remove-PrintJob -PrinterName $env:L4C_PRINTER -ID ([uint32]$i) -ErrorAction Stop; $ok += [int64]$i } catch {} }",
+  "$forced=@($env:L4C_FORCED -split ',')",
+  "foreach ($i in ($env:L4C_JOBS -split ',')) { try { $j=Get-PrintJob -PrinterName $env:L4C_PRINTER -ID ([uint32]$i) -ErrorAction Stop; if (($forced -contains $i) -or (([int64]$j.JobStatus -band " +
+    String(BUSY_JOB) +
+    ') -eq 0)) { Remove-PrintJob -PrinterName $env:L4C_PRINTER -ID ([uint32]$i) -ErrorAction Stop; $ok += [int64]$i } } catch {} }',
   'ConvertTo-Json -InputObject $ok -Compress'
 ].join('; ')
 
@@ -208,12 +224,17 @@ async function queryWindowsPrinters(): Promise<HealthSnapshot | null> {
   return parsed
 }
 
-/** 우리 장을 Windows 대기열에서 지운다. 지운 작업 ID 를 돌려준다 */
-async function removeJobs(winPrinter: string, ids: number[]): Promise<number[]> {
+/** 우리 장을 Windows 대기열에서 지운다 (forced 는 뽑는 중이어도). 지운 작업 ID 를 돌려준다 */
+async function removeJobs(
+  winPrinter: string,
+  ids: number[],
+  forced: number[] = []
+): Promise<number[]> {
   if (ids.length === 0) return []
   const out = await runPowerShell(REMOVE_SCRIPT, {
     L4C_PRINTER: winPrinter,
-    L4C_JOBS: ids.join(',')
+    L4C_JOBS: ids.join(','),
+    L4C_FORCED: forced.join(',')
   })
   try {
     const v: unknown = JSON.parse(out?.trim() || '[]')
@@ -222,6 +243,26 @@ async function removeJobs(winPrinter: string, ids: number[]): Promise<number[]> 
   } catch {
     return []
   }
+}
+
+/** 대기열에서 꺼내고, 읽어 둔 상태에서도 뺀다 (다음 점검 전에 나눌 때 옮긴 장을 또 세지 않게) */
+async function takeJobs(
+  name: string,
+  s: Snapshot,
+  ids: number[],
+  forced: number[] = []
+): Promise<number[]> {
+  const removed = await removeJobs(winName(name, s), ids, forced)
+  const lane = laneFor(name)
+  const left = (q: QueueJob[]): QueueJob[] => q.filter((j) => !removed.includes(j.id))
+  lane.watch = forgetJobs(lane.watch, removed)
+  lane.queue = left(lane.queue)
+  const h = s.printers.get(winName(name, s))
+  if (h) {
+    h.queue = left(h.queue)
+    if (h.jobs !== null) h.jobs = Math.max(0, h.jobs - removed.length)
+  }
+  return removed
 }
 
 /** 설정 이름 → Windows 프린터 이름 ('' 는 기본 프린터) */
@@ -310,7 +351,47 @@ async function applySnapshot(s: Snapshot): Promise<void> {
     lane.problem = r.problem
   }
   logReasonChanges(names, now)
+  await adoptJobs(names, unknownQueue)
   await reconcileSheets(s, names, now, unknownQueue)
+}
+
+/** 앱을 다시 켜기 전에 넣은 장을 이어받는다. 그래야 멈춘 프린터에서 꺼내 다시 나눌 수 있다 */
+async function adoptJobs(names: string[], unknownQueue: Set<string>): Promise<void> {
+  for (const name of names) {
+    if (unknownQueue.has(name)) continue
+    let count = 0
+    for (const job of laneFor(name).queue) {
+      const doc = findDocName(job.doc)
+      // 지우는 중인 작업은 이미 다른 프린터로 다시 보낸 장이다
+      if (!doc || docs.has(doc) || strangers.has(doc) || job.status & JOB.Deleting) continue
+      const photo = await findSavedPhoto(getConfig().saveDir, doc)
+      if (!photo) {
+        strangers.add(doc)
+        continue
+      }
+      let order = orders.get(photo.sessionId)
+      if (!order) {
+        order = {
+          sessionId: photo.sessionId,
+          imagePath: photo.imagePath,
+          sheets: [],
+          status: { state: 'queued', printed: 0, total: 0, printers: [] },
+          createdAt: photo.savedAt
+        }
+        orders.set(photo.sessionId, order)
+      }
+      const sheet: Sheet = { ...newSheet(), doc, printer: name, state: 'sent' }
+      order.sheets.push(sheet)
+      docs.set(doc, { order, sheet })
+      refreshOrder(order)
+      count++
+    }
+    if (count > 0) {
+      log.info(
+        `${printerNo(name)}번 프린터(${label(name)}) 대기열에 남아 있던 ${count}장을 이어받았습니다`
+      )
+    }
+  }
 }
 
 function logReasonChanges(names: string[], now: number): void {
@@ -360,8 +441,9 @@ async function reconcileSheets(
         delete sheet.error
         found.set(sheet, { name, job, order })
         touched.add(order)
-      } else if (sheet.state !== 'sending') {
-        // 이미 다른 데로 다시 보낸 장 → 두 번 나오지 않게 지운다
+      } else if (sheet.state !== 'sending' && isWaitingJob(job.status)) {
+        // 이미 다른 데로 다시 보낸 장 → 두 번 나오지 않게 지운다.
+        // 벌써 뽑고 있거나 지우는 중이면 건드리지 않는다 (지우다 만 작업이 프린터를 막는다)
         orphans.set(name, [...(orphans.get(name) ?? []), job.id])
       }
     }
@@ -416,7 +498,10 @@ async function reconcileSheets(
       touched.add(order)
     }
     const canMove = otherUsable(name, now)
-    const movable = ours.filter((x) => canMove && x.sheet.moves < MAX_MOVES)
+    const takePrinting = shouldTakePrinting(lane.watch, now)
+    const movable = ours.filter(
+      (x) => canMove && (isWaitingJob(x.job.status) || (takePrinting && x.sheet.moves < MAX_MOVES))
+    )
     for (const x of ours) if (!movable.includes(x)) markStuck(x.sheet, x.order)
     if (movable.length === 0) continue
 
@@ -425,14 +510,16 @@ async function reconcileSheets(
       sheet.state = 'sending'
       refreshOrder(order)
     }
-    const removed = await removeJobs(
-      winName(name, s),
-      movable.map((x) => x.job.id)
+    const removed = await takeJobs(
+      name,
+      s,
+      movable.map((x) => x.job.id),
+      movable.filter((x) => !isWaitingJob(x.job.status)).map((x) => x.job.id)
     )
-    lane.watch = forgetJobs(lane.watch, removed)
     for (const { sheet, order, job } of movable) {
       if (removed.includes(job.id)) {
-        sheet.moves++
+        if (!isWaitingJob(job.status)) sheet.moves++
+        sheet.printer = null
         resend.set(order, [...(resend.get(order) ?? []), sheet])
       } else {
         // 못 지웠다 (막 뽑기 시작했거나 스풀러 문제) → 다음 점검 때 다시 본다
@@ -446,10 +533,58 @@ async function reconcileSheets(
     }
   }
 
+  // 문제로 옮기는 장이 있으면 그 장들이 자리 잡은 뒤(다음 점검)에 맞춘다
+  if (resend.size === 0) {
+    const usable = names.filter((n) => !unknownQueue.has(n) && laneReason(n, now) === null)
+    const waiting = new Map(
+      usable.map((n) => [
+        n,
+        [...found]
+          .filter(([x, f]) => f.name === n && x.state === 'sent' && isWaitingJob(f.job.status))
+          .map(([sheet, f]) => ({ sheet, ...f }))
+          // 가장 늦게 온 장부터 옮긴다 (앞사람 차례는 그대로)
+          .sort((a, b) => b.job.id - a.job.id)
+      ])
+    )
+    const take = planRebalance(
+      usable.map((n) => ({
+        index: names.indexOf(n),
+        load: laneLoad(n, s) ?? 0,
+        movable: waiting.get(n)?.length ?? 0
+      }))
+    )
+    for (const [index, count] of take) {
+      const name = names[index]
+      const picked = (waiting.get(name) ?? []).slice(0, count)
+      for (const { sheet, order } of picked) {
+        sheet.state = 'sending'
+        refreshOrder(order)
+      }
+      const removed = await takeJobs(
+        name,
+        s,
+        picked.map((x) => x.job.id)
+      )
+      for (const { sheet, order, job } of picked) {
+        if (removed.includes(job.id)) {
+          sheet.printer = null
+          resend.set(order, [...(resend.get(order) ?? []), sheet])
+        } else {
+          // 그 사이 뽑기 시작했다 → 그대로 둔다
+          sheet.state = 'sent'
+          touched.add(order)
+        }
+      }
+      if (removed.length > 0) {
+        log.info(
+          `${index + 1}번 프린터(${label(name)})에 밀린 ${removed.length}장을 덜 바쁜 프린터로 옮깁니다`
+        )
+      }
+    }
+  }
+
   for (const [name, ids] of orphans) {
-    const removed = await removeJobs(winName(name, s), ids)
-    const lane = laneFor(name)
-    lane.watch = forgetJobs(lane.watch, removed)
+    const removed = await takeJobs(name, s, ids)
     if (removed.length > 0) {
       log.info(
         `${label(name)}: 다른 프린터로 다시 보낸 장 ${removed.length}개를 대기열에서 지웠습니다`
@@ -458,9 +593,28 @@ async function reconcileSheets(
   }
 
   for (const order of touched) refreshOrder(order)
-  for (const [order, sheets] of resend) {
+  // 먼저 온 손님부터 다시 줄을 세운다
+  for (const [order, sheets] of [...resend].sort((a, b) => a[0].createdAt - b[0].createdAt)) {
     sendSheets(order, sheets).catch((err) => failSending(order, err))
   }
+}
+
+/**
+ * 이 프린터에 지금 밀려 있는 장수 = Windows 대기열 + 아직 대기열에서 못 본 우리 장.
+ * 상태를 못 읽었으면 null.
+ */
+function laneLoad(name: string, s: Snapshot | null): number | null {
+  const h = s?.printers.get(winName(name, s))
+  if (!s || !h || h.jobs === null) return null
+  const seen = new Set(h.queue.map((j) => findDocName(j.doc)))
+  let extra = 0
+  for (const order of orders.values()) {
+    for (const x of order.sheets) {
+      if (x.printer !== name || seen.has(x.doc)) continue
+      if (x.state === 'sending' || (x.state === 'sent' && x.sentAt + 1000 >= s.at)) extra++
+    }
+  }
+  return h.jobs + extra
 }
 
 /** 지금 각 프린터에 인쇄를 보낼 수 있는지 읽어 둔 상태로 계산해서 배분용 슬롯을 만든다 (기다리지 않음) */
@@ -470,9 +624,10 @@ function buildSlots(names: string[]): PrinterSlot[] {
   const fresh = freshHealth(now)
   return names.map((name, index) => {
     const lane = laneFor(name)
-    const h = fresh?.printers.get(winName(name, fresh))
-    // Windows 대기열에 이미 쌓인 작업(다른 경로로 보낸 것, 걸려 있는 것)도 바쁜 시간에 반영한다
-    if (h?.jobs) lane.busyUntil = Math.max(lane.busyUntil, now + h.jobs * sec * 1000)
+    // 실제로 밀린 장수로 다시 계산한다. 어림한 시간을 이어 쓰면 장을 옮긴 뒤에도 바쁜 것으로 남는다.
+    // 상태를 못 읽을 때만 앞서 어림한 시간을 그대로 쓴다
+    const load = laneLoad(name, fresh)
+    if (load !== null) lane.busyUntil = now + load * sec * 1000
     return { index, busyUntil: lane.busyUntil, down: laneReason(name, now) !== null }
   })
 }
@@ -623,6 +778,8 @@ async function sendSheets(order: Order, sheets: Sheet[]): Promise<void> {
 
   // 프린터 수만큼 다시 시도 (모두 한 번씩 실패하면 포기)
   for (let attempt = 0; attempt < names.length && pending.length > 0; attempt++) {
+    // 지금 나눌 장은 앞서 맡았던 프린터의 밀린 장수에서 뺀다
+    for (const sheet of pending) sheet.printer = null
     const slots = buildSlots(names)
     const plan = assignSheets(slots, pending.length, Date.now(), getConfig().print.secPerSheet)
     // 계산된 바쁜 시간을 프린터별 상태에 저장 (다음 손님 배분에 이어서 쓴다)

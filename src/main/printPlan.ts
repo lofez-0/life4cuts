@@ -46,6 +46,35 @@ export function assignSheets(
   return out
 }
 
+/** 고르게 맞출 때 보는 프린터 한 대 */
+export interface LaneLoad {
+  index: number
+  /** 밀린 장수 (뽑는 중인 장, 보내는 중인 장 포함) */
+  load: number
+  /** 그중 다른 프린터로 옮길 수 있는 장수 (아직 기다리는 장) */
+  movable: number
+}
+
+/**
+ * 밀린 장수가 프린터끼리 2장 이상 차이 나면 많은 쪽에서 몇 장을 빼야 고르게 되는지 정한다.
+ * 1장 차이는 옮겨도 빨라지지 않으므로 그대로 둔다. 돌려주는 값은 프린터 index → 뺄 장수.
+ */
+export function planRebalance(lanes: LaneLoad[]): Map<number, number> {
+  const work = lanes.map((l) => ({ ...l }))
+  const take = new Map<number, number>()
+  for (;;) {
+    const from = work
+      .filter((l) => l.movable > 0)
+      .reduce<LaneLoad | null>((a, b) => (a && a.load >= b.load ? a : b), null)
+    const to = work.reduce<LaneLoad | null>((a, b) => (a && a.load <= b.load ? a : b), null)
+    if (!from || !to || from.load - to.load < 2) return take
+    from.load--
+    from.movable--
+    to.load++
+    take.set(from.index, (take.get(from.index) ?? 0) + 1)
+  }
+}
+
 /** [0, 1, 0] → Map { 0 => 2, 1 => 1 } (프린터별 장수, 번호 순) */
 export function countByPrinter(assignment: number[]): Map<number, number> {
   const m = new Map<number, number>()

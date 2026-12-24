@@ -84,10 +84,23 @@ export const STALL_RECHECK_MS = 3 * 60_000
 /** 상태·작업 오류가 이만큼 이어지면 걸린 장을 다른 프린터로 옮긴다 (잠깐 스치는 오류는 무시) */
 export const MOVE_AFTER_MS = 20_000
 
-/** 대기열이 이만큼 줄지 않으면 멈춘 것으로 본다: 2장 뽑을 시간 + 30초 */
+/**
+ * 뽑는 중인 장은 문제가 이만큼 이어져야 꺼낸다. 이미 종이에 나오고 있을 수 있어서 두 번 나오기 쉽고,
+ * 지우다 만 작업이 맨 앞에 남아 그 프린터를 막기도 한다. 기다리는 장은 그런 걱정이 없어 바로 옮긴다.
+ */
+export const HOLD_PRINTING_MS = 5 * 60_000
+
+/** 대기열이 이만큼 줄지 않으면 멈춘 것으로 본다: 2장 뽑을 시간 + 2분 (Wi-Fi 가 느리면 한 장도 오래 걸린다) */
 export function stallLimitMs(secPerSheet: number): number {
-  return (secPerSheet * 2 + 30) * 1000
+  return (secPerSheet * 2 + 120) * 1000
 }
+
+/** 이 중 하나라도 켜져 있으면 프린터가 이미 손댄 작업이다 (넣는 중·뽑는 중·뽑음·지우는 중) */
+export const BUSY_JOB =
+  JOB.Deleting | JOB.Spooling | JOB.Printing | JOB.Printed | JOB.Deleted | JOB.Complete
+
+/** 아직 차례를 기다리는 작업인지 (지워도 그 프린터에서 나오지 않는다) */
+export const isWaitingJob = (status: number): boolean => (status & BUSY_JOB) === 0
 
 /** Get-Printer 의 PrinterStatus → 문제를 짧게. 문제 없으면 null */
 export function statusReason(status: string): string | null {
@@ -178,6 +191,11 @@ export function shouldMoveJobs(
   if (!problem) return false
   if (problem.kind === 'stalled') return true
   return watch.problemSince !== null && now - watch.problemSince >= MOVE_AFTER_MS
+}
+
+/** 뽑는 중인 장까지 꺼내도 될 만큼 문제가 오래 이어졌는지 */
+export function shouldTakePrinting(watch: LaneWatch, now: number): boolean {
+  return watch.problemSince !== null && now - watch.problemSince >= HOLD_PRINTING_MS
 }
 
 // --- PowerShell 결과 해석 ---
