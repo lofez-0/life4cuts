@@ -168,10 +168,9 @@ describe('프린터 여러 대', () => {
   it('한 대가 멈추면 기다리던 장만 고르게 옮기고, 뽑는 중인 장은 지우지 않는다', async () => {
     const [p1] = setup(100_000, 90, 90)
     send(m, 9)
-    await pass(270)
+    await pass(600)
     expect(removed.every((s) => s === 0)).toBe(true)
     expect(p1.jobs).toHaveLength(1)
-    await pass(330)
     expect(printed).toHaveLength(8)
   })
 
@@ -179,7 +178,7 @@ describe('프린터 여러 대', () => {
     const [p1] = setup(90, 90, 90)
     p1.status = 'Offline'
     m.startPrinterMonitor()
-    await pass(15)
+    await pass(75)
     send(m, 6)
     send(m, 6)
     await pass(5)
@@ -192,11 +191,49 @@ describe('프린터 여러 대', () => {
     expect(new Set(printed.map((x) => x.doc)).size).toBe(12)
   })
 
+  it('연결이 번갈아 끊겨도 한 대에 몰리지 않는다', async () => {
+    const all = setup(180, 180, 180)
+    for (const n of [4, 4, 6, 4]) {
+      send(m, n)
+      await pass(5)
+    }
+    let worst = 0
+    // 90초마다 두 대씩 끊긴다 (끊긴 프린터는 뽑던 장도 멈춘다)
+    for (let round = 0; round < 12; round++) {
+      all.forEach((p, i) => (p.status = i === round % 3 ? 'Normal' : 'Offline'))
+      await pass(90, () => {
+        const v = load()
+        worst = Math.max(worst, Math.max(...v) - Math.min(...v))
+      })
+    }
+    expect(worst).toBeLessThanOrEqual(5)
+    expect(removed.every((s) => s === 0)).toBe(true)
+    all.forEach((p) => (p.status = 'Normal'))
+    await pass(1300)
+    expect(printed).toHaveLength(18)
+    expect(new Set(printed.map((x) => x.doc)).size).toBe(18)
+  })
+
+  it('세 대가 모두 멈추면 한 대에 몰린 장을 고르게 나눠 둔다', async () => {
+    const all = setup(100_000, 100_000, 100_000)
+    all.forEach((p, i) => {
+      for (let k = 0; k < (i === 1 ? 19 : 1); k++) {
+        const status = k === 0 ? JOB.Printing : 0
+        p.jobs.push({ id: h.nextId++, doc: `L4C-guest30${i}-${k}`, status, startedAt: Date.now() })
+      }
+    })
+    m.startPrinterMonitor()
+    await pass(30)
+    expect(load()).toEqual([7, 7, 7])
+    await pass(600)
+    expect(load()).toEqual([7, 7, 7])
+  })
+
   it('지우기 직전에 뽑기 시작한 장은 그대로 둔다', async () => {
     const [p1, p2] = setup(90, 90)
     p1.status = 'Offline'
     m.startPrinterMonitor()
-    await pass(15)
+    await pass(75)
     send(m, 4)
     await pass(5)
     h.beforeRemove = () => {
@@ -236,10 +273,10 @@ describe('프린터 여러 대', () => {
     expect(removed.every((s) => s === 0)).toBe(true)
   })
 
-  it('뽑는 중인 장도 문제가 5분 넘게 이어지면 한 번은 다른 프린터로 옮긴다', async () => {
+  it('뽑는 중인 장도 문제가 10분 넘게 이어지면 한 번은 다른 프린터로 옮긴다', async () => {
     setup(100_000, 90)
     const id = send(m, 2)
-    await pass(500)
+    await pass(900)
     expect(printed).toHaveLength(1)
     expect(m.printStatus(id).state).toBe('failed')
     await pass(200)

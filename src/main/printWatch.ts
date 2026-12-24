@@ -83,16 +83,19 @@ export const initialWatch = (): LaneWatch => ({
 export const STALL_RECHECK_MS = 3 * 60_000
 /** 상태·작업 오류가 이만큼 이어지면 걸린 장을 다른 프린터로 옮긴다 (잠깐 스치는 오류는 무시) */
 export const MOVE_AFTER_MS = 20_000
+/** 연결은 Wi-Fi 가 흔들리면 자주 끊겼다 붙으므로 더 기다린다. 그동안은 그 프린터의 장을 그대로 둔다 */
+export const OFFLINE_AFTER_MS = 60_000
+const OFFLINE = '꺼짐/연결 안 됨'
 
 /**
  * 뽑는 중인 장은 문제가 이만큼 이어져야 꺼낸다. 이미 종이에 나오고 있을 수 있어서 두 번 나오기 쉽고,
  * 지우다 만 작업이 맨 앞에 남아 그 프린터를 막기도 한다. 기다리는 장은 그런 걱정이 없어 바로 옮긴다.
  */
-export const HOLD_PRINTING_MS = 5 * 60_000
+export const HOLD_PRINTING_MS = 10 * 60_000
 
-/** 대기열이 이만큼 줄지 않으면 멈춘 것으로 본다: 2장 뽑을 시간 + 2분 (Wi-Fi 가 느리면 한 장도 오래 걸린다) */
+/** 대기열이 이만큼 줄지 않으면 멈춘 것으로 본다: 2장 뽑을 시간 + 4분 (Wi-Fi 가 느리면 한 장에 3분 넘게 걸린다) */
 export function stallLimitMs(secPerSheet: number): number {
-  return (secPerSheet * 2 + 120) * 1000
+  return (secPerSheet * 2 + 240) * 1000
 }
 
 /** 이 중 하나라도 켜져 있으면 프린터가 이미 손댄 작업이다 (넣는 중·뽑는 중·뽑음·지우는 중) */
@@ -105,7 +108,7 @@ export const isWaitingJob = (status: number): boolean => (status & BUSY_JOB) ===
 /** Get-Printer 의 PrinterStatus → 문제를 짧게. 문제 없으면 null */
 export function statusReason(status: string): string | null {
   if (isPrinterUsable(status)) return null
-  if (/offline|notavailable|serverunknown/i.test(status)) return '꺼짐/연결 안 됨'
+  if (/offline|notavailable|serverunknown/i.test(status)) return OFFLINE
   if (/jam/i.test(status)) return '용지 걸림'
   if (/paper/i.test(status)) return '용지 없음'
   if (/door/i.test(status)) return '덮개 열림'
@@ -118,7 +121,7 @@ export function statusReason(status: string): string | null {
 export function jobReason(status: number): string | null {
   if (status & (JOB.Deleting | JOB.Deleted)) return null
   if (status & JOB.PaperOut) return '용지 없음'
-  if (status & JOB.Offline) return '꺼짐/연결 안 됨'
+  if (status & JOB.Offline) return OFFLINE
   if (status & (JOB.Error | JOB.Blocked | JOB.UserIntervention)) return '프린터 오류'
   return null
 }
@@ -182,15 +185,12 @@ export function forgetJobs(watch: LaneWatch, removed: number[]): LaneWatch {
   return { ...watch, ids: watch.ids.filter((id) => !removed.includes(id)) }
 }
 
-/** 이 프린터에 걸린 장을 꺼내서 다른 프린터로 보낼 때가 됐는지 */
-export function shouldMoveJobs(
-  watch: LaneWatch,
-  problem: LaneProblem | null,
-  now: number
-): boolean {
+/** 이 프린터를 못 쓰는 것으로 보고, 기다리는 장을 다른 프린터로 보낼 때가 됐는지 */
+export function isLaneBlocked(watch: LaneWatch, problem: LaneProblem | null, now: number): boolean {
   if (!problem) return false
   if (problem.kind === 'stalled') return true
-  return watch.problemSince !== null && now - watch.problemSince >= MOVE_AFTER_MS
+  const wait = problem.reason === OFFLINE ? OFFLINE_AFTER_MS : MOVE_AFTER_MS
+  return watch.problemSince !== null && now - watch.problemSince >= wait
 }
 
 /** 뽑는 중인 장까지 꺼내도 될 만큼 문제가 오래 이어졌는지 */

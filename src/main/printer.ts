@@ -9,16 +9,16 @@ import { getConfig } from './config'
 import { log } from './logger'
 import { findSavedPhoto } from './printAdopt'
 import { findDocName, makeDocName, newSheet, summarizeSheets, type Sheet } from './printOrder'
-import { assignSheets, countByPrinter, planRebalance, type PrinterSlot } from './printPlan'
+import { assignSheets, countByPrinter, planMoves, type PrinterSlot } from './printPlan'
 import {
   BUSY_JOB,
   JOB,
   forgetJobs,
   initialWatch,
+  isLaneBlocked,
   isWaitingJob,
   judgeLane,
   parseHealth,
-  shouldMoveJobs,
   shouldTakePrinting,
   statusReason,
   type HealthSnapshot,
@@ -42,11 +42,12 @@ import {
 // - Get-Printer 의 상태 + Get-PrintJob 의 대기열을 보고 못 쓰는 프린터를 정한다 (printWatch.ts)
 //   · 용지 없음은 실제로 뽑으려 할 때 알게 되므로 대기열 작업 상태(PaperOut, Error ...)를 본다
 //   · Wi-Fi 프린터는 꺼져도 Normal 이라고 할 수 있어서 대기열이 한참 안 줄면 멈춘 것으로 본다
-// - 못 쓰는 프린터는 나아질 때까지 새 장을 주지 않는다
+// - 못 쓰는 프린터는 나아질 때까지 새 장을 주지 않는다. 연결이 잠깐 끊긴 것은 1분까지 기다려 준다
 // - 그 대기열에 걸린 우리 장은 (다른 프린터가 있으면) Remove-PrintJob 으로 꺼내 다른 프린터로 다시 보낸다.
 //   장마다 인쇄 페이지 <title> 을 따로 붙여서 Windows 대기열 문서 이름으로 알아본다 (printOrder.ts)
-//   · 기다리는 장은 바로 옮기고, 뽑는 중인 장은 문제가 오래 이어질 때만 꺼낸다 (두 번 나오거나 막히지 않게)
-// - 쓸 수 있는 프린터끼리 밀린 장수가 2장 이상 차이 나면 기다리는 장을 옮겨 고르게 맞춘다
+//   · 받는 프린터에 PULL_LIMIT 장까지만 쌓고, 뽑는 대로 조금씩 가져간다 (한 대에 몰리지 않게)
+//   · 뽑는 중인 장은 문제가 오래 이어질 때만 꺼낸다 (두 번 나오거나 프린터가 막히지 않게)
+// - 쓸 수 있는 프린터끼리, 또는 모두 못 쓰면 모두끼리 밀린 장수를 고르게 맞춘다 (printPlan.planMoves)
 // - 앱을 다시 켰을 때 대기열에 남아 있던 우리 장은 저장 폴더에서 사진을 찾아 이어받는다 (printAdopt.ts)
 // - 프린터가 한 대뿐이면 지우지 않고 "확인 필요"로만 알린다 (직원이 용지를 넣으면 그대로 나온다)
 
@@ -285,9 +286,21 @@ function laneReason(name: string, now: number): string | null {
   return null
 }
 
+/**
+ * 새 장을 주지 않고 기다리는 장도 빼야 할 만큼 못 쓰는 상태인지.
+ * laneReason 과 달리, 막 생긴 문제(잠깐 끊긴 Wi-Fi 등)는 아직 쓸 수 있는 것으로 본다.
+ */
+function laneBlocked(name: string, now: number): boolean {
+  const lane = laneFor(name)
+  if (freshHealth(now) && (lane.missing || isLaneBlocked(lane.watch, lane.problem, now))) {
+    return true
+  }
+  return lane.downUntil > now
+}
+
 /** name 말고 지금 보낼 수 있는 프린터가 있는지 */
 function otherUsable(name: string, now = Date.now()): boolean {
-  return printerNames().some((n) => n !== name && laneReason(n, now) === null)
+  return printerNames().some((n) => n !== name && !laneBlocked(n, now))
 }
 
 /** 상태를 새로 읽고 판단·정리까지 한다. 이미 읽는 중이면 그걸 기다린다 */
@@ -464,122 +477,92 @@ async function reconcileSheets(
     }
   }
 
-  const resend = new Map<Order, Sheet[]>()
-  for (const name of names) {
-    const lane = laneFor(name)
-    const ours = [...found]
-      .filter(
-        ([sheet, f]) => f.name === name && (sheet.state === 'sent' || sheet.state === 'stuck')
-      )
-      .map(([sheet, f]) => ({ sheet, ...f }))
-    if (ours.length === 0) continue
+  // 못 쓰는 프린터에 있는 장은 "확인 필요"로, 나아졌으면 다시 "보냄"으로 표시한다
+  const known = names.filter((n) => !unknownQueue.has(n))
+  const oursOn = new Map(
+    known.map((n) => [
+      n,
+      [...found]
+        .filter(([x, f]) => f.name === n && (x.state === 'sent' || x.state === 'stuck'))
+        .map(([sheet, f]) => ({ sheet, ...f }))
+    ])
+  )
+  for (const [name, ours] of oursOn) {
+    const reason = laneBlocked(name, now) ? laneReason(name, now) : null
     const no = names.indexOf(name) + 1
-
-    if (!lane.problem || !shouldMoveJobs(lane.watch, lane.problem, now)) {
-      if (!lane.problem) {
-        // 프린터가 나아졌다 → 걸려 있던 장도 곧 나온다
-        for (const { sheet, order } of ours) {
-          if (sheet.state !== 'stuck') continue
-          sheet.state = 'sent'
-          delete sheet.error
-          touched.add(order)
-        }
+    for (const { sheet, order } of ours) {
+      if (reason) {
+        sheet.state = 'stuck'
+        sheet.error = `${no}번 프린터 확인 필요 (${reason})`
+        touched.add(order)
+      } else if (sheet.state === 'stuck') {
+        sheet.state = 'sent'
+        delete sheet.error
+        touched.add(order)
       }
-      continue
     }
+  }
 
-    const reason = lane.problem.reason
-    const markStuck = (sheet: Sheet, order: Order): void => {
-      if (sheet.state !== 'stuck') {
-        log.warn(`${no}번 프린터(${label(name)}) ${reason}: ${sheet.doc} 가 대기열에 걸려 있습니다`)
-      }
-      sheet.state = 'stuck'
-      sheet.error = `${no}번 프린터 확인 필요 (${reason})`
-      touched.add(order)
-    }
-    const canMove = otherUsable(name, now)
-    const takePrinting = shouldTakePrinting(lane.watch, now)
-    const movable = ours.filter(
-      (x) => canMove && (isWaitingJob(x.job.status) || (takePrinting && x.sheet.moves < MAX_MOVES))
-    )
-    for (const x of ours) if (!movable.includes(x)) markStuck(x.sheet, x.order)
-    if (movable.length === 0) continue
-
-    // 걸린 장을 꺼낸다. 꺼내는 동안 손님 화면은 다시 "인쇄 중"
-    for (const { sheet, order } of movable) {
+  // 밀린 장을 다시 나눈다. 뽑는 중인 장은 문제가 오래 이어진 프린터에서만 꺼낸다
+  const resend = new Map<Order, Sheet[]>()
+  const allBlocked = known.every((n) => laneBlocked(n, now))
+  const movable = new Map(
+    [...oursOn].map(([n, ours]) => {
+      const blocked = !allBlocked && laneBlocked(n, now)
+      const takePrinting = blocked && shouldTakePrinting(laneFor(n).watch, now)
+      const list = ours.filter(
+        (x) => isWaitingJob(x.job.status) || (takePrinting && x.sheet.moves < MAX_MOVES)
+      )
+      // 못 쓰는 프린터에서는 먼저 온 손님부터, 고르게 맞출 때는 늦게 온 장부터 (앞사람 차례는 그대로)
+      list.sort((a, b) =>
+        blocked
+          ? a.order.createdAt - b.order.createdAt || a.job.id - b.job.id
+          : b.order.createdAt - a.order.createdAt || b.job.id - a.job.id
+      )
+      return [n, list] as const
+    })
+  )
+  const take = planMoves(
+    known.map((n) => ({
+      index: names.indexOf(n),
+      load: laneLoad(n, s) ?? 0,
+      movable: movable.get(n)?.length ?? 0,
+      blocked: laneBlocked(n, now)
+    }))
+  )
+  for (const [index, count] of take) {
+    const name = names[index]
+    const picked = (movable.get(name) ?? []).slice(0, count)
+    const before = picked.map((x) => x.sheet.state)
+    // 꺼내는 동안 손님 화면은 다시 "인쇄 중"
+    for (const { sheet, order } of picked) {
       sheet.state = 'sending'
       refreshOrder(order)
     }
     const removed = await takeJobs(
       name,
       s,
-      movable.map((x) => x.job.id),
-      movable.filter((x) => !isWaitingJob(x.job.status)).map((x) => x.job.id)
+      picked.map((x) => x.job.id),
+      picked.filter((x) => !isWaitingJob(x.job.status)).map((x) => x.job.id)
     )
-    for (const { sheet, order, job } of movable) {
+    picked.forEach(({ sheet, order, job }, i) => {
       if (removed.includes(job.id)) {
         if (!isWaitingJob(job.status)) sheet.moves++
         sheet.printer = null
+        delete sheet.error
         resend.set(order, [...(resend.get(order) ?? []), sheet])
       } else {
-        // 못 지웠다 (막 뽑기 시작했거나 스풀러 문제) → 다음 점검 때 다시 본다
-        markStuck(sheet, order)
+        // 못 지웠다 (그 사이 뽑기 시작했거나 스풀러 문제) → 다음 점검 때 다시 본다
+        sheet.state = before[i]
+        touched.add(order)
       }
-    }
+    })
     if (removed.length > 0) {
-      log.warn(
-        `${no}번 프린터(${label(name)}) ${reason}: 걸린 ${removed.length}장을 다른 프린터로 다시 보냅니다`
+      const why = laneReason(name, now)
+      log.info(
+        `${index + 1}번 프린터(${label(name)})에 밀린 ${removed.length}장을 다시 나눕니다` +
+          (why ? ` (${why})` : '')
       )
-    }
-  }
-
-  // 문제로 옮기는 장이 있으면 그 장들이 자리 잡은 뒤(다음 점검)에 맞춘다
-  if (resend.size === 0) {
-    const usable = names.filter((n) => !unknownQueue.has(n) && laneReason(n, now) === null)
-    const waiting = new Map(
-      usable.map((n) => [
-        n,
-        [...found]
-          .filter(([x, f]) => f.name === n && x.state === 'sent' && isWaitingJob(f.job.status))
-          .map(([sheet, f]) => ({ sheet, ...f }))
-          // 가장 늦게 온 장부터 옮긴다 (앞사람 차례는 그대로)
-          .sort((a, b) => b.job.id - a.job.id)
-      ])
-    )
-    const take = planRebalance(
-      usable.map((n) => ({
-        index: names.indexOf(n),
-        load: laneLoad(n, s) ?? 0,
-        movable: waiting.get(n)?.length ?? 0
-      }))
-    )
-    for (const [index, count] of take) {
-      const name = names[index]
-      const picked = (waiting.get(name) ?? []).slice(0, count)
-      for (const { sheet, order } of picked) {
-        sheet.state = 'sending'
-        refreshOrder(order)
-      }
-      const removed = await takeJobs(
-        name,
-        s,
-        picked.map((x) => x.job.id)
-      )
-      for (const { sheet, order, job } of picked) {
-        if (removed.includes(job.id)) {
-          sheet.printer = null
-          resend.set(order, [...(resend.get(order) ?? []), sheet])
-        } else {
-          // 그 사이 뽑기 시작했다 → 그대로 둔다
-          sheet.state = 'sent'
-          touched.add(order)
-        }
-      }
-      if (removed.length > 0) {
-        log.info(
-          `${index + 1}번 프린터(${label(name)})에 밀린 ${removed.length}장을 덜 바쁜 프린터로 옮깁니다`
-        )
-      }
     }
   }
 
@@ -628,7 +611,7 @@ function buildSlots(names: string[]): PrinterSlot[] {
     // 상태를 못 읽을 때만 앞서 어림한 시간을 그대로 쓴다
     const load = laneLoad(name, fresh)
     if (load !== null) lane.busyUntil = now + load * sec * 1000
-    return { index, busyUntil: lane.busyUntil, down: laneReason(name, now) !== null }
+    return { index, busyUntil: lane.busyUntil, down: laneBlocked(name, now) }
   })
 }
 
@@ -806,7 +789,7 @@ async function sendSheets(order: Order, sheets: Sheet[]): Promise<void> {
         const name = sheet.printer as string
         try {
           await runOnLane(name, async () => {
-            if (laneReason(name, Date.now()) !== null && otherUsable(name)) throw new SkipLane()
+            if (laneBlocked(name, Date.now()) && otherUsable(name)) throw new SkipLane()
             await printSheet(order.imagePath, name, sheet.doc)
           })
           sheet.state = 'sent'

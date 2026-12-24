@@ -3,14 +3,15 @@ import {
   HOLD_PRINTING_MS,
   JOB,
   MOVE_AFTER_MS,
+  OFFLINE_AFTER_MS,
   STALL_RECHECK_MS,
   forgetJobs,
   initialWatch,
+  isLaneBlocked,
   isWaitingJob,
   jobReason,
   judgeLane,
   parseHealth,
-  shouldMoveJobs,
   shouldTakePrinting,
   stallLimitMs,
   statusReason,
@@ -19,7 +20,7 @@ import {
 } from './printWatch'
 
 const SEC = 60
-const LIMIT = stallLimitMs(SEC) // 240초
+const LIMIT = stallLimitMs(SEC) // 360초
 
 const job = (id: number, status: number = JOB.Printing): QueueJob => ({
   id,
@@ -47,8 +48,8 @@ function run(
 }
 
 describe('stallLimitMs', () => {
-  it('2장 뽑을 시간 + 2분', () => {
-    expect(stallLimitMs(60)).toBe(240_000)
+  it('2장 뽑을 시간 + 4분', () => {
+    expect(stallLimitMs(60)).toBe(360_000)
   })
 })
 
@@ -146,23 +147,29 @@ describe('judgeLane', () => {
   })
 })
 
-describe('shouldMoveJobs', () => {
+describe('isLaneBlocked', () => {
   it('멈춤이면 바로 옮긴다', () => {
     const r = run([
       { now: 0, jobs: [job(1)] },
       { now: LIMIT + 1, jobs: [job(1)] }
     ])
-    expect(shouldMoveJobs(r.watch, r.problem, LIMIT + 1)).toBe(true)
+    expect(isLaneBlocked(r.watch, r.problem, LIMIT + 1)).toBe(true)
   })
 
   it('상태·작업 오류는 잠깐 이어진 뒤에 옮긴다', () => {
     const r = run([{ now: 0, jobs: [job(1, JOB.PaperOut)] }])
-    expect(shouldMoveJobs(r.watch, r.problem, 5_000)).toBe(false)
-    expect(shouldMoveJobs(r.watch, r.problem, MOVE_AFTER_MS)).toBe(true)
+    expect(isLaneBlocked(r.watch, r.problem, 5_000)).toBe(false)
+    expect(isLaneBlocked(r.watch, r.problem, MOVE_AFTER_MS)).toBe(true)
+  })
+
+  it('연결이 끊긴 것은 더 기다린다', () => {
+    const r = run([{ now: 0, jobs: [job(1)], status: 'Offline' }])
+    expect(isLaneBlocked(r.watch, r.problem, OFFLINE_AFTER_MS - 1)).toBe(false)
+    expect(isLaneBlocked(r.watch, r.problem, OFFLINE_AFTER_MS)).toBe(true)
   })
 
   it('문제가 없으면 옮기지 않는다', () => {
-    expect(shouldMoveJobs(initialWatch(), null, 1e9)).toBe(false)
+    expect(isLaneBlocked(initialWatch(), null, 1e9)).toBe(false)
   })
 })
 

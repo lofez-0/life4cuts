@@ -46,32 +46,50 @@ export function assignSheets(
   return out
 }
 
-/** 고르게 맞출 때 보는 프린터 한 대 */
+/** 밀린 장을 옮길지 정할 때 보는 프린터 한 대 */
 export interface LaneLoad {
   index: number
   /** 밀린 장수 (뽑는 중인 장, 보내는 중인 장 포함) */
   load: number
   /** 그중 다른 프린터로 옮길 수 있는 장수 (아직 기다리는 장) */
   movable: number
+  /** 지금 못 쓰는 프린터 */
+  blocked: boolean
 }
 
 /**
- * 밀린 장수가 프린터끼리 2장 이상 차이 나면 많은 쪽에서 몇 장을 빼야 고르게 되는지 정한다.
- * 1장 차이는 옮겨도 빨라지지 않으므로 그대로 둔다. 돌려주는 값은 프린터 index → 뺄 장수.
+ * 못 쓰는 프린터의 장은 받는 쪽에 이만큼만 쌓는다 (뽑는 중인 장 포함).
+ * 한꺼번에 다 옮기면 잠깐 살아난 한 대에 몰리고, 그 프린터가 끊기면 또 통째로 옮겨야 한다.
+ * 조금씩 주면 실제로 뽑고 있는 프린터가 뽑은 만큼 가져가게 된다.
  */
-export function planRebalance(lanes: LaneLoad[]): Map<number, number> {
-  const work = lanes.map((l) => ({ ...l }))
+export const PULL_LIMIT = 3
+
+/**
+ * 프린터마다 몇 장을 빼서 다시 나눌지 정한다. 돌려주는 값은 프린터 index → 뺄 장수.
+ * - 못 쓰는 프린터의 장 → 쓸 수 있는 프린터가 PULL_LIMIT 장이 될 때까지만
+ * - 쓸 수 있는 프린터끼리 → 2장 이상 차이 나면 고르게 (1장 차이는 옮겨도 빨라지지 않는다)
+ * - 모두 못 쓰는 상태면 어느 쪽이 먼저 살아날지 모르므로 모두 같은 조건으로 보고 고르게
+ */
+export function planMoves(lanes: LaneLoad[]): Map<number, number> {
+  const allBlocked = lanes.every((l) => l.blocked)
+  const work = lanes.map((l) => ({ ...l, blocked: l.blocked && !allBlocked }))
   const take = new Map<number, number>()
-  for (;;) {
-    const from = work
-      .filter((l) => l.movable > 0)
-      .reduce<LaneLoad | null>((a, b) => (a && a.load >= b.load ? a : b), null)
-    const to = work.reduce<LaneLoad | null>((a, b) => (a && a.load <= b.load ? a : b), null)
-    if (!from || !to || from.load - to.load < 2) return take
+  const busiest = (blocked: boolean): LaneLoad | undefined =>
+    work.filter((l) => l.blocked === blocked && l.movable > 0).sort((a, b) => b.load - a.load)[0]
+  const move = (from: LaneLoad, to: LaneLoad): void => {
     from.load--
     from.movable--
     to.load++
     take.set(from.index, (take.get(from.index) ?? 0) + 1)
+  }
+  for (;;) {
+    const to = work.filter((l) => !l.blocked).sort((a, b) => a.load - b.load)[0]
+    if (!to) return take
+    const stuck = busiest(true)
+    const busy = busiest(false)
+    if (stuck && to.load < PULL_LIMIT) move(stuck, to)
+    else if (busy && busy.load - to.load >= 2) move(busy, to)
+    else return take
   }
 }
 
