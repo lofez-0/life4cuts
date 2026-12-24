@@ -5,7 +5,7 @@ import { driveProblems } from './drive'
 import { printerAlerts } from './printer'
 import { uploadProblems } from './uploader'
 
-// 직원용 상태 경고: 관리자 화면을 열지 않아도 대기 화면 구석에서 문제를 볼 수 있게 모은다.
+// 직원용 상태 경고: 관리자 화면에서 문제를 한눈에 볼 수 있게 모은다 (손님 화면에는 보이지 않는다).
 // (디스크 부족, 구글 연결 끊김·저장 공간, QR 폴더 번호 부족, 프린터 문제, 업로드 실패, 설정 파일 문제)
 
 /** 남은 디스크가 이보다 적으면 경고 (한 팀에 원본·완성·영상 약 10MB) */

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useHealth } from '@renderer/composables/useHealth'
 
-// 관리자 화면의 상태 경고 카드 (대기 화면 구석에 보이는 것과 같은 내용)
+// 관리자 화면의 상태 경고 카드 (직원용이라 손님 화면에는 보이지 않는다)
 const { items } = useHealth(5_000)
 </script>
 

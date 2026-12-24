@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import Garland from '@renderer/components/Garland.vue'
 import HangingStrip from '@renderer/components/HangingStrip.vue'
 import Snowfall from '@renderer/components/Snowfall.vue'
-import StaffAlerts from '@renderer/components/StaffAlerts.vue'
 import XmasHills from '@renderer/components/XmasHills.vue'
 import { useAppStore } from '@renderer/stores/app'
 import { useSessionStore } from '@renderer/stores/session'
@@ -73,7 +72,6 @@ function start(): void {
     >
       프레임이 없습니다. 직원에게 알려주세요.
     </p>
-    <StaffAlerts />
   </main>
 </template>
 
